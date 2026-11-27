@@ -3,7 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>IELTS Vocabulary</title>
+<title>Vocabs</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f8f8f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a1a18" media="(prefers-color-scheme: dark)">
 <script>try{var t=localStorage.getItem("awl_bn_theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -128,6 +133,7 @@ main{padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom,0px) + 24px)}
 
 /* ---------- Wider screens ---------- */
 @media (min-width:720px){
+  .letters,.cats{flex-wrap:wrap;overflow-x:visible}
   h1{font-size:26px}
   .tabbar{display:none}
   main{padding-bottom:48px}
@@ -142,7 +148,7 @@ main{padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom,0px) + 24px)}
 </head>
 <body>
 <div class="wrap title">
-  <h1>IELTS Vocabulary <button id="theme" class="themebtn" aria-label="Switch to dark mode" title="Light / dark"></button></h1>
+  <h1>Vocabs <button id="theme" class="themebtn" aria-label="Switch to dark mode" title="Light / dark"></button></h1>
   <div class="toptabs">
     <button data-view="list">Words</button>
     <button data-mode>Study</button>
@@ -427,6 +433,14 @@ $("card").addEventListener("touchend", e => {
 $("top").onclick = () => scrollTo(0, 0);
 addEventListener("scroll", () => { $("top").hidden = st.study || scrollY < 600; }, { passive: true });
 addEventListener("resize", measure);
+
+// Mouse wheel scrolls the A–Z strip and category row sideways when they overflow
+["letters", "cats"].forEach(id => $(id).addEventListener("wheel", e => {
+  const el = e.currentTarget;
+  if (el.scrollWidth <= el.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  el.scrollLeft += e.deltaY;
+  e.preventDefault();
+}, { passive: false }));
 // Light / dark theme (remembers your choice; follows the phone's setting until you pick one)
 function isDark() {
   const t = document.documentElement.dataset.theme;

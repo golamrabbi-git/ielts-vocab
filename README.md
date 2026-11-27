@@ -1,4 +1,4 @@
-# IELTS Vocabulary
+# Vocabs
 
 English → Bangla vocabulary trainer organised in **categories**. It starts with two:
 

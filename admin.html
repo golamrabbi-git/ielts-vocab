@@ -4,7 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Vocabulary Admin</title>
+<title>Vocabs Admin</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f8f8f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a1a18" media="(prefers-color-scheme: dark)">
 <script>try{var t=localStorage.getItem("awl_bn_theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,6 +46,9 @@ th{color:var(--ashen);font-weight:500}
 .cat .nm{flex:1;min-width:0;font-weight:500;overflow-wrap:anywhere}
 .cat .ct{font-size:12px;color:var(--ashen);white-space:nowrap}
 .cat .btn{height:34px;padding:0 10px;font-size:13px}
+.filerow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.filebtn{display:inline-flex;align-items:center;margin:0;font-weight:500}
+textarea.drop{border-color:var(--ink);border-style:dashed;background:var(--stone)}
 .guide{margin-top:14px;border:1px solid var(--chalk);border-radius:12px;padding:0 14px}
 .guide summary{cursor:pointer;font-weight:500;padding:12px 0;color:var(--graphite)}
 .guide[open] summary{border-bottom:1px solid var(--chalk);margin-bottom:12px}
@@ -55,7 +63,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 </head>
 <body>
 <div class="wrap">
-  <h1>Vocabulary Admin</h1>
+  <h1>Vocabs Admin</h1>
   <p class="sub">Add or update words in the database. <a href="./" style="color:var(--graphite)">Back to the site</a></p>
 
   <section class="panel" id="loginBox">
@@ -88,6 +96,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <label for="list">Add to</label>
     <select id="list"></select>
     <label for="json">Words (JSON array)</label>
+    <div class="filerow">
+      <label class="btn filebtn" for="jsonFile">Choose JSON file</label>
+      <input type="file" id="jsonFile" accept=".json,application/json" hidden>
+      <span class="muted" id="fileName">or paste below, or drop a .json file on the box</span>
+    </div>
     <textarea id="json" spellcheck="false" placeholder='[
   { "word": "abate", "bangla": "কমে যাওয়া", "en": "to become less strong", "example": "The storm began to abate." }
 ]'></textarea>
@@ -268,6 +281,27 @@ $("copyPrompt").onclick = async () => {
 };
 
 $("json").oninput = () => { parsed = null; $("importBtn").disabled = true; $("preview").hidden = true; show("importMsg", ""); };
+// ---- Load a .json file (button or drag & drop) ----
+const MAX_FILE = 5 * 1024 * 1024;
+async function loadFile(file) {
+  if (!file) return;
+  if (!/\.json$/i.test(file.name) && file.type !== "application/json") return show("importMsg", `"${file.name}" is not a .json file.`, true);
+  if (file.size > MAX_FILE) return show("importMsg", "That file is larger than 5 MB. Split it into smaller files.", true);
+  const text = await file.text();
+  $("json").value = text.replace(/^\uFEFF/, "");
+  $("fileName").textContent = `Loaded ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+  $("json").dispatchEvent(new Event("input"));
+  $("previewBtn").click();
+}
+$("jsonFile").onchange = e => { loadFile(e.target.files[0]); e.target.value = ""; };
+["dragenter", "dragover"].forEach(t => $("json").addEventListener(t, e => { e.preventDefault(); $("json").classList.add("drop"); }));
+["dragleave", "drop"].forEach(t => $("json").addEventListener(t, () => $("json").classList.remove("drop")));
+$("json").addEventListener("drop", e => {
+  if (!e.dataTransfer.files.length) return;
+  e.preventDefault();
+  loadFile(e.dataTransfer.files[0]);
+});
+
 $("previewBtn").onclick = () => {
   parsed = null; $("importBtn").disabled = true;
   let data;

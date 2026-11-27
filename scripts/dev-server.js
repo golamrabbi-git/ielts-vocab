@@ -13,7 +13,7 @@ const handlers = {
   "/api/import": require("../api/import"),
   "/api/categories": require("../api/categories")
 };
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".css": "text/css" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon" };
 
 http.createServer((req, res) => {
   const url = new URL(req.url, "http://x");
