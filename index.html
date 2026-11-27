@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IELTS Vocabulary</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400&family=Inter:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Warm paper: ink on parchment; clay only as small marks. Phone-first: sticky search + A–Z strip on top, tab bar at the bottom. */
+:root{
+  --canvas:#f8f8f6; --paper:#ffffff; --stone:#efeeeb;
+  --ink:#121212; --graphite:#373734; --ashen:#7b7974; --pebble:#9c9a92;
+  --mist:#b7b7b5; --chalk:#e7e6e1; --clay:#d97757;
+  --serif:"Source Serif 4",Charter,Georgia,serif;
+  --sans:Inter,"Noto Sans Bengali",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --bn:"Noto Sans Bengali",Inter,system-ui,sans-serif;
+  --tb:110px; --nav:64px;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--canvas);color:var(--ink);font:400 15px/1.55 var(--sans);-webkit-text-size-adjust:100%}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+/* ---------- Title ---------- */
+.title{padding-block:20px 12px;display:flex;align-items:center;gap:12px}
+h1{font:400 22px/1.2 var(--serif);white-space:nowrap;margin:0;flex:1;display:flex;align-items:center;gap:10px}
+h1::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--clay);flex:none}
+.prog{min-width:96px;text-align:right;font-size:12px;color:var(--ashen)}
+.prog .bar{height:4px;background:var(--chalk);border-radius:4px;margin-top:4px;overflow:hidden}
+.prog .bar i{display:block;height:100%;width:0;background:var(--ink);border-radius:4px}
+.toptabs{display:none}
+@media (max-width:719px){
+  .title{flex-direction:column;align-items:stretch;gap:6px}
+  .prog{text-align:left;min-width:0;display:flex;align-items:center;gap:10px}
+  .prog .bar{flex:1;margin-top:0}
+}
+
+/* ---------- Sticky toolbar ---------- */
+.toolbar{position:sticky;top:0;z-index:20;background:rgba(248,248,246,.96);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--chalk);padding-top:env(safe-area-inset-top,0px)}
+.searchrow{display:flex;gap:8px;padding-block:8px}
+.search{flex:1;position:relative;min-width:0}
+.search input{width:100%;height:44px;border:1px solid var(--chalk);background:var(--paper);border-radius:10px;padding:0 40px 0 14px;font-size:16px}
+.search input::placeholder{color:var(--pebble)}
+.search button{position:absolute;right:4px;top:4px;width:36px;height:36px;border:0;background:none;color:var(--ashen);font-size:18px;border-radius:8px}
+select{height:44px;border:1px solid var(--chalk);background:var(--paper);border-radius:10px;padding:0 10px;font-size:14px;font-weight:500;color:var(--graphite)}
+.letters{display:flex;gap:4px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+.letters::-webkit-scrollbar{display:none}
+.letters button{flex:none;min-width:36px;height:34px;border:1px solid var(--chalk);background:var(--paper);border-radius:8px;font-size:13px;font-weight:600;color:var(--graphite)}
+.letters button:disabled{opacity:.35;cursor:default}
+
+/* ---------- Word list ---------- */
+#meta{font-size:13px;color:var(--ashen);padding-block:12px 4px}
+.sec{scroll-margin-top:calc(var(--tb) + 4px)}
+.sec h2{position:sticky;top:var(--tb);z-index:5;margin:0;padding:10px 2px 6px;background:var(--canvas);font:400 22px/1.2 var(--serif);color:var(--graphite);display:flex;align-items:baseline;gap:8px}
+.sec h2 small{font:500 12px var(--sans);color:var(--pebble)}
+.card{display:flex;gap:6px;background:var(--paper);border:1px solid var(--chalk);border-radius:16px;padding:14px 8px 14px 16px;margin-bottom:10px}
+.card .t{flex:1;min-width:0}
+.card .head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.card h3{margin:0;font:600 18px/1.3 var(--sans);letter-spacing:-.01em;overflow-wrap:anywhere}
+.tag{font-size:11px;font-weight:500;color:var(--ashen);background:var(--stone);border-radius:6px;padding:1px 7px}
+.badge{font-size:11px;font-weight:500;color:var(--graphite);display:inline-flex;align-items:center;gap:5px}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--clay)}
+.bnm{font:500 17px/1.5 var(--bn);color:var(--graphite);margin:6px 0 0}
+.en{margin:6px 0 0;font-size:14.5px;line-height:1.6;color:var(--ashen)}
+.en .lbl{display:block;font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--pebble);margin-bottom:1px}
+.en.ex{color:var(--graphite);font-style:italic}
+.en.ex .lbl{font-style:normal}
+#card .en.ex{font-size:14.5px}
+.note{margin:8px 0 0;font-size:13px;line-height:1.5;color:var(--graphite);background:var(--stone);border-radius:8px;padding:6px 10px}
+.acts{display:flex;flex-direction:column;gap:2px;flex:none}
+.ic{width:44px;height:44px;border:0;background:none;border-radius:10px;font-size:18px;color:var(--mist);display:flex;align-items:center;justify-content:center}
+.ic:hover{background:var(--stone);color:var(--graphite)}
+.ic.on{color:var(--ink)}
+.ic.chk.on{background:var(--ink);color:var(--canvas)}
+.pager{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;margin:16px 0 8px}
+.pager select{width:100%;min-width:0}
+.pager .btn:disabled{opacity:.4;cursor:default}
+.empty{text-align:center;color:var(--ashen);padding:48px 0}
+.empty button{margin-top:12px}
+
+/* ---------- Buttons ---------- */
+.btn{height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--chalk);background:var(--paper);font-weight:500;color:var(--graphite)}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:var(--canvas)}
+
+/* ---------- Study ---------- */
+#study{padding-block:16px}
+#pos{display:flex;justify-content:space-between;font-size:13px;color:var(--ashen);margin-bottom:8px}
+#card{background:var(--paper);border:1px solid var(--chalk);border-radius:24px;padding:32px 20px;min-height:min(42vh,400px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;cursor:pointer;user-select:none;-webkit-user-select:none}
+#card .w{font:400 34px/1.2 var(--serif);overflow-wrap:anywhere}
+#card .hint{font-size:13px;color:var(--pebble)}
+#card .bnm{font-size:21px;margin:8px 0 0}
+#card .en{max-width:34ch;font-size:15px}
+#card .note{text-align:left}
+.studynav{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px;margin-top:12px}
+.studytools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.studytools .btn{padding:0 6px;font-size:13px}
+
+/* ---------- Bottom tab bar (phones) ---------- */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--paper);border-top:1px solid var(--chalk);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.tabbar button{height:var(--nav);border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:500;color:var(--ashen)}
+.tabbar button .g{font-size:18px;line-height:1}
+.tabbar button.on{color:var(--ink)}
+.tabbar button.on .g{position:relative}
+.tabbar button.on .g::after{content:"";position:absolute;left:50%;bottom:-6px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--clay)}
+main{padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom,0px) + 24px)}
+#top{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(var(--nav) + env(safe-area-inset-bottom,0px) + 12px);z-index:25;width:44px;height:44px;border-radius:50%;border:1px solid var(--chalk);background:var(--paper);box-shadow:rgba(0,0,0,.06) 0 4px 16px;font-size:18px;color:var(--graphite)}
+
+/* ---------- Wider screens ---------- */
+@media (min-width:720px){
+  h1{font-size:26px}
+  .tabbar{display:none}
+  main{padding-bottom:48px}
+  #top{bottom:24px}
+  .toptabs{display:flex;gap:2px;background:var(--stone);border-radius:10px;padding:3px}
+  .toptabs button{height:36px;padding:0 14px;border:0;border-radius:8px;background:none;font-weight:500;color:var(--graphite)}
+  .toptabs button.on{background:var(--ink);color:var(--canvas)}
+  .acts{flex-direction:row;align-items:flex-start}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap title">
+  <h1>IELTS Vocabulary</h1>
+  <div class="toptabs" role="tablist">
+    <button data-list="awl">AWL 570</button>
+    <button data-list="nb">My Notebook</button>
+    <button data-mode>Study</button>
+  </div>
+  <div class="prog"><span id="progtxt"></span><div class="bar"><i id="bar"></i></div></div>
+</div>
+
+<div class="toolbar" id="toolbar">
+  <div class="wrap">
+    <div class="searchrow">
+      <div class="search">
+        <input id="q" type="search" placeholder="Search English or বাংলা" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search">
+        <button id="clear" aria-label="Clear search" hidden>×</button>
+      </div>
+      <select id="status" aria-label="Show">
+        <option value="all">All</option>
+        <option value="todo">To learn</option>
+        <option value="done">Learned</option>
+        <option value="fav">Saved ★</option>
+      </select>
+    </div>
+    <div class="letters" id="letters" aria-label="Jump to letter"></div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div id="meta"></div>
+  <div id="list"></div>
+
+  <section id="study" hidden>
+    <div id="pos"><span id="posn"></span><span id="posl"></span></div>
+    <div id="card" role="button" tabindex="0" aria-label="Flip card"></div>
+    <div class="studynav">
+      <button class="btn" id="prev">← Prev</button>
+      <button class="btn dark" id="flip">Show</button>
+      <button class="btn" id="next">Next →</button>
+    </div>
+    <div class="studytools">
+      <button class="btn" id="say">🔊 Listen</button>
+      <button class="btn" id="fav">☆ Save</button>
+      <button class="btn" id="learn">✓ Learn</button>
+      <button class="btn" id="shuf">Shuffle</button>
+    </div>
+  </section>
+</main>
+
+<button id="top" aria-label="Back to top" hidden>↑</button>
+
+<nav class="tabbar" aria-label="Sections">
+  <button data-list="awl"><span class="g">Aa</span>AWL 570</button>
+  <button data-list="nb"><span class="g">✎</span>Notebook</button>
+  <button data-mode><span class="g">❏</span>Study</button>
+</nav>
+
+<script src="config.js"></script>
+<script>
+let LISTS = { awl: [], nb: [] };
+let BY_ID = new Map();
+
+// Words come from the API (MongoDB). If it can't be reached, the bundled words.json is used.
+async function loadWords() {
+  const api = (window.VOCAB_CONFIG && window.VOCAB_CONFIG.API_URL || "").replace(/\/+$/, "");
+  const sources = api ? [api + "/api/words", "words.json"] : ["words.json"];
+  for (const url of sources) {
+    try {
+      const r = await fetch(url, { cache: "no-cache" });
+      if (!r.ok) throw new Error(r.status);
+      const data = await r.json();
+      const words = Array.isArray(data) ? data : data.words;
+      if (!Array.isArray(words) || !words.length) throw new Error("empty");
+      return words;
+    } catch (e) { console.warn("Could not load words from", url, e); }
+  }
+  return [];
+}
+function setWords(words) {
+  LISTS = { awl: words.filter(w => w.list === "awl"), nb: words.filter(w => w.list === "nb") };
+  BY_ID = new Map(words.map(w => [w.id, w]));
+}
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tag = w => esc(w.list !== "nb" ? "#" + w.id : typeof w.page === "number" ? "p." + w.page : w.page === "L2" ? "List 2" : (w.page || "New"));
+const second = w => w.list === "nb" ? w.en : w.example;
+const exampleOf = w => w.list === "nb" ? w.example : "";
+const first = w => w.word[0].toUpperCase();
+
+const st = { list: "awl", page: 1, q: "", status: "all", study: false, deck: [], i: 0, flip: false, fav: new Set(), learned: new Set() };
+const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+try { st.fav = new Set(JSON.parse(get("awl_bn_favorites") || "[]")); st.learned = new Set(JSON.parse(get("awl_bn_learned") || "[]")); } catch (e) {}
+if (LISTS[get("awl_bn_list")]) st.list = get("awl_bn_list");
+const save = () => { put("awl_bn_favorites", JSON.stringify([...st.fav])); put("awl_bn_learned", JSON.stringify([...st.learned])); };
+
+function filtered() {
+  const q = st.q.trim().toLowerCase();
+  return LISTS[st.list].filter(w => {
+    if (st.status === "todo" && st.learned.has(w.id)) return false;
+    if (st.status === "done" && !st.learned.has(w.id)) return false;
+    if (st.status === "fav" && !st.fav.has(w.id)) return false;
+    if (q && !(w.word + " " + w.bangla + " " + second(w) + " " + exampleOf(w) + " " + tag(w)).toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+
+function chrome(items) {
+  const data = LISTS[st.list];
+  const done = data.filter(w => st.learned.has(w.id)).length;
+  $("progtxt").textContent = `${done} / ${data.length} learned`;
+  $("bar").style.width = (done / data.length * 100) + "%";
+  document.querySelectorAll("[data-list]").forEach(b => b.classList.toggle("on", !st.study && b.dataset.list === st.list));
+  document.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("on", st.study));
+  const have = new Set(items.map(first));
+  const all = [...new Set(data.map(first))].sort();
+  $("letters").innerHTML = all.map(l => `<button data-jump="${esc(l)}"${have.has(l) ? "" : " disabled"}>${esc(l)}</button>`).join("");
+  $("letters").hidden = st.study;
+  measure();
+}
+
+function card(w) {
+  const learned = st.learned.has(w.id), fav = st.fav.has(w.id);
+  return `<article class="card">
+    <div class="t">
+      <div class="head"><h3>${esc(w.word)}</h3><span class="tag">${tag(w)}</span>${learned ? `<span class="badge">Learned</span>` : ""}</div>
+      <p class="bnm">${esc(w.bangla)}</p>
+      <p class="en"><span class="lbl">${w.list === "nb" ? "English meaning" : "Example"}</span>${esc(second(w))}</p>
+      ${exampleOf(w) ? `<p class="en ex"><span class="lbl">Example</span>${esc(exampleOf(w))}</p>` : ""}
+      ${w.note ? `<p class="note">✎ ${esc(w.note)}</p>` : ""}
+    </div>
+    <div class="acts">
+      <button class="ic" data-say="${w.id}" aria-label="Listen to ${esc(w.word)}">🔊</button>
+      <button class="ic ${fav ? "on" : ""}" data-fav="${w.id}" aria-label="${fav ? "Unsave" : "Save"}" aria-pressed="${fav}">${fav ? "★" : "☆"}</button>
+      <button class="ic chk ${learned ? "on" : ""}" data-learn="${w.id}" aria-label="${learned ? "Mark not learned" : "Mark learned"}" aria-pressed="${learned}">✓</button>
+    </div>
+  </article>`;
+}
+
+const PER_PAGE = 20;
+const sortWords = items => [...items].sort((a, b) => a.word.localeCompare(b.word, "en", { sensitivity: "base" }));
+
+function renderList(items) {
+  const sorted = sortWords(items);
+  const pages = Math.max(1, Math.ceil(sorted.length / PER_PAGE));
+  st.page = Math.min(Math.max(1, st.page), pages);
+  const start = (st.page - 1) * PER_PAGE;
+  const pageItems = sorted.slice(start, start + PER_PAGE);
+  $("meta").textContent = sorted.length
+    ? `${start + 1}–${start + pageItems.length} of ${sorted.length} words · page ${st.page} of ${pages}`
+    : `0 of ${LISTS[st.list].length} words`;
+  if (!sorted.length) {
+    $("list").innerHTML = `<div class="empty">No words match.<br><button class="btn" id="reset">Show all words</button></div>`;
+    return;
+  }
+  const groups = new Map();
+  pageItems.forEach(w => { const l = first(w); if (!groups.has(l)) groups.set(l, []); groups.get(l).push(w); });
+  const pager = pages > 1 ? `<nav class="pager" aria-label="Pages">
+      <button class="btn" data-pg="prev"${st.page === 1 ? " disabled" : ""}>← Prev</button>
+      <select data-pg="sel" aria-label="Go to page">${Array.from({ length: pages }, (_, i) => {
+        const a = sorted[i * PER_PAGE].word, b = sorted[Math.min((i + 1) * PER_PAGE, sorted.length) - 1].word;
+        return `<option value="${i + 1}"${i + 1 === st.page ? " selected" : ""}>Page ${i + 1} · ${esc(a.slice(0, 10))}–${esc(b.slice(0, 10))}</option>`;
+      }).join("")}</select>
+      <button class="btn" data-pg="next"${st.page === pages ? " disabled" : ""}>Next →</button>
+    </nav>` : "";
+  $("list").innerHTML = [...groups].map(([l, ws]) =>
+    `<section class="sec" id="sec-${esc(l)}"><h2>${esc(l)}</h2>${ws.map(card).join("")}</section>`).join("") + pager;
+}
+
+function goPage(p) {
+  st.page = p;
+  render(false);
+  scrollTo({ top: 0, behavior: "instant" });
+}
+
+function renderCard() {
+  const w = st.deck[st.i];
+  $("posn").textContent = st.deck.length ? `${st.i + 1} / ${st.deck.length}` : "";
+  $("posl").textContent = st.list === "nb" ? "My Notebook" : "AWL 570";
+  if (!w) { $("card").innerHTML = `<span class="hint">No words match the filter.</span>`; return; }
+  const learned = st.learned.has(w.id), fav = st.fav.has(w.id);
+  $("card").innerHTML = `<span class="tag">${tag(w)}</span><div class="w">${esc(w.word)}</div>` +
+    (st.flip
+      ? `<p class="bnm">${esc(w.bangla)}</p><p class="en">${esc(second(w))}</p>${exampleOf(w) ? `<p class="en ex">“${esc(exampleOf(w))}”</p>` : ""}${w.note ? `<p class="note">✎ ${esc(w.note)}</p>` : ""}`
+      : `<span class="hint">Tap to see the meaning</span>`);
+  $("flip").textContent = st.flip ? "Hide" : "Show";
+  $("fav").textContent = fav ? "★ Saved" : "☆ Save";
+  $("learn").classList.toggle("dark", learned);
+  $("learn").textContent = learned ? "✓ Learned" : "✓ Learn";
+}
+
+function render(newDeck = true) {
+  const items = filtered();
+  chrome(items);
+  $("list").hidden = $("meta").hidden = st.study;
+  $("study").hidden = !st.study;
+  if (st.study) {
+    if (newDeck) { st.deck = items; st.i = 0; st.flip = false; }
+    renderCard();
+  } else renderList(items);
+}
+
+function measure() {
+  document.documentElement.style.setProperty("--tb", $("toolbar").offsetHeight + "px");
+}
+
+function speak(id) {
+  const w = BY_ID.get(id);
+  if (!w || !("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(w.word.replace(/\(.*?\)/g, "").replace(/ \/ /g, ", "));
+  u.lang = "en-US"; u.rate = 0.9; speechSynthesis.speak(u);
+}
+const toggle = (set, id) => { set.has(id) ? set.delete(id) : set.add(id); save(); };
+const move = d => { if (!st.deck.length) return; st.i = (st.i + d + st.deck.length) % st.deck.length; st.flip = false; renderCard(); };
+const flip = () => { st.flip = !st.flip; renderCard(); };
+
+// Keep the scroll position when a card's state changes
+function rerenderKeep() { const y = scrollY; render(false); scrollTo({ top: y, behavior: "instant" }); }
+
+document.querySelectorAll("[data-list]").forEach(b => b.onclick = () => {
+  const changed = st.list !== b.dataset.list || st.study;
+  if (st.list !== b.dataset.list) st.page = 1;
+  st.list = b.dataset.list; st.study = false; put("awl_bn_list", st.list);
+  if (changed) { render(); scrollTo({ top: 0, behavior: "instant" }); }
+});
+document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { st.study = !st.study; render(); scrollTo({ top: 0, behavior: "instant" }); });
+$("q").oninput = e => { st.q = e.target.value; st.page = 1; $("clear").hidden = !st.q; render(); };
+$("clear").onclick = () => { $("q").value = ""; st.q = ""; st.page = 1; $("clear").hidden = true; render(); $("q").focus(); };
+$("status").onchange = e => { st.status = e.target.value; st.page = 1; render(); };
+$("letters").onclick = e => {
+  const b = e.target.closest("[data-jump]"); if (!b) return;
+  const idx = sortWords(filtered()).findIndex(w => first(w) === b.dataset.jump);
+  if (idx < 0) return;
+  const p = Math.floor(idx / PER_PAGE) + 1;
+  if (p !== st.page || st.study) { st.study = false; st.page = p; render(false); }
+  const sec = $("sec-" + b.dataset.jump); if (sec) sec.scrollIntoView({ block: "start" });
+};
+$("list").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.pg === "prev") { goPage(st.page - 1); return; }
+  if (b.dataset.pg === "next") { goPage(st.page + 1); return; }
+  if (b.id === "reset") { $("q").value = ""; st.q = ""; st.status = "all"; st.page = 1; $("status").value = "all"; $("clear").hidden = true; render(); return; }
+  if (b.dataset.say) speak(+b.dataset.say);
+  if (b.dataset.fav) { toggle(st.fav, +b.dataset.fav); rerenderKeep(); }
+  if (b.dataset.learn) { toggle(st.learned, +b.dataset.learn); rerenderKeep(); }
+};
+$("list").onchange = e => { if (e.target.dataset.pg === "sel") goPage(+e.target.value); };
+$("card").onclick = flip;
+$("card").onkeydown = e => { if (e.key === "Enter") flip(); };
+$("flip").onclick = flip;
+$("prev").onclick = () => move(-1);
+$("next").onclick = () => move(1);
+$("say").onclick = () => st.deck[st.i] && speak(st.deck[st.i].id);
+$("learn").onclick = () => { const w = st.deck[st.i]; if (w) { toggle(st.learned, w.id); chrome(filtered()); renderCard(); } };
+$("fav").onclick = () => { const w = st.deck[st.i]; if (w) { toggle(st.fav, w.id); renderCard(); } };
+$("shuf").onclick = () => { const d = st.deck; for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; } st.i = 0; st.flip = false; renderCard(); };
+document.addEventListener("keydown", e => {
+  if (!st.study || /INPUT|SELECT|BUTTON/.test(e.target.tagName)) return;
+  if (e.key === " ") { e.preventDefault(); flip(); }
+  else if (e.key === "ArrowRight") move(1);
+  else if (e.key === "ArrowLeft") move(-1);
+});
+let tx = null, ty = null;
+$("card").addEventListener("touchstart", e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+$("card").addEventListener("touchend", e => {
+  if (tx === null) return;
+  const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; tx = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { e.preventDefault(); move(dx < 0 ? 1 : -1); }
+});
+$("top").onclick = () => scrollTo(0, 0);
+addEventListener("scroll", () => { $("top").hidden = st.study || scrollY < 600; }, { passive: true });
+addEventListener("resize", measure);
+$("meta").textContent = "Loading words…";
+loadWords().then(words => {
+  setWords(words);
+  if (!LISTS[st.list].length && LISTS.awl.length) st.list = "awl";
+  if (!words.length) { $("meta").textContent = "Couldn't load the words. Check your connection and refresh."; return; }
+  render();
+});
+</script>
+</body>
+</html>

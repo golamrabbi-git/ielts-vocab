@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Vocabulary Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400&family=Inter:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--canvas:#f8f8f6;--paper:#fff;--stone:#efeeeb;--ink:#121212;--graphite:#373734;--ashen:#7b7974;--pebble:#9c9a92;--chalk:#e7e6e1;--clay:#d97757;
+  --serif:"Source Serif 4",Georgia,serif;--sans:Inter,"Noto Sans Bengali",system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--canvas);color:var(--ink);font:400 15px/1.55 var(--sans)}
+.wrap{max-width:760px;margin:0 auto;padding:24px max(16px,env(safe-area-inset-left,0px)) 48px}
+h1{font:400 26px/1.2 var(--serif);margin:0 0 4px;display:flex;align-items:center;gap:10px}
+h1::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--clay)}
+.sub{color:var(--ashen);margin:0 0 20px}
+.panel{background:var(--paper);border:1px solid var(--chalk);border-radius:16px;padding:20px;margin-bottom:16px}
+label{display:block;font-size:13px;font-weight:500;color:var(--graphite);margin:12px 0 4px}
+input,select,textarea{width:100%;font:inherit;border:1px solid var(--chalk);border-radius:10px;background:var(--paper);padding:10px 12px;color:var(--ink)}
+input,select{height:44px}
+textarea{min-height:240px;font:13px/1.5 ui-monospace,Consolas,monospace;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.btn{height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--chalk);background:var(--paper);font:500 14px var(--sans);color:var(--graphite);cursor:pointer}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:var(--canvas)}
+.btn:disabled{opacity:.45;cursor:default}
+.msg{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--stone);font-size:14px;white-space:pre-wrap}
+.msg.err{border-left:3px solid var(--clay)}
+.muted{color:var(--ashen);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--chalk);vertical-align:top}
+th{color:var(--ashen);font-weight:500}
+.scroll{overflow-x:auto;max-height:320px;overflow-y:auto;margin-top:12px;border:1px solid var(--chalk);border-radius:10px}
+code{background:var(--stone);border-radius:6px;padding:1px 5px;font-size:12.5px}
+pre{background:var(--stone);border-radius:10px;padding:12px;overflow-x:auto;font-size:12.5px;margin:8px 0 0}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Vocabulary Admin</h1>
+  <p class="sub">Add or update words in the database. <a href="./" style="color:var(--graphite)">Back to the site</a></p>
+
+  <section class="panel" id="loginBox">
+    <form id="loginForm">
+      <label for="user">Username</label>
+      <input id="user" autocomplete="username" required>
+      <label for="pass">Password</label>
+      <input id="pass" type="password" autocomplete="current-password" required>
+      <div class="row"><button class="btn dark" id="loginBtn">Log in</button></div>
+      <div class="msg err" id="loginMsg" hidden></div>
+    </form>
+  </section>
+
+  <section class="panel" id="importBox" hidden>
+    <div class="row" style="margin-top:0;justify-content:space-between">
+      <strong>Import words</strong>
+      <button class="btn" id="logout">Log out</button>
+    </div>
+    <label for="list">Add to</label>
+    <select id="list">
+      <option value="nb">My Notebook</option>
+      <option value="awl">AWL 570</option>
+    </select>
+    <label for="json">Words (JSON array)</label>
+    <textarea id="json" spellcheck="false" placeholder='[
+  { "word": "abate", "bangla": "কমে যাওয়া", "en": "to become less strong", "example": "The storm began to abate." }
+]'></textarea>
+    <p class="muted">Each word needs <code>word</code> and <code>bangla</code> (or <code>bn</code>). Optional: <code>en</code>, <code>example</code>, <code>note</code>, <code>page</code>. Words that already exist in the list are updated, not duplicated.</p>
+    <div class="row">
+      <button class="btn" id="previewBtn">Preview</button>
+      <button class="btn dark" id="importBtn" disabled>Import</button>
+    </div>
+    <div class="msg" id="importMsg" hidden></div>
+    <div class="scroll" id="preview" hidden></div>
+  </section>
+
+  <section class="panel">
+    <strong>Refresh the offline copy</strong>
+    <p class="muted">The site falls back to <code>words.json</code> if the API is down. After importing, download a fresh copy and replace <code>words.json</code> in your repo.</p>
+    <div class="row"><button class="btn" id="snapshot">Download words.json</button></div>
+    <div class="msg" id="snapMsg" hidden></div>
+  </section>
+</div>
+
+<script src="config.js"></script>
+<script>
+const API = ((window.VOCAB_CONFIG && window.VOCAB_CONFIG.API_URL) || "").replace(/\/+$/, "");
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const TOKEN_KEY = "vocab_admin_token";
+const getToken = () => { try { return sessionStorage.getItem(TOKEN_KEY); } catch { return null; } };
+const setToken = t => { try { t ? sessionStorage.setItem(TOKEN_KEY, t) : sessionStorage.removeItem(TOKEN_KEY); } catch {} };
+let parsed = null;
+
+function show(id, text, isErr) { const el = $(id); el.textContent = text; el.hidden = !text; el.classList.toggle("err", !!isErr); }
+function loggedIn(yes) { $("loginBox").hidden = yes; $("importBox").hidden = !yes; }
+
+async function api(path, opts = {}) {
+  if (!API) throw new Error("API_URL is empty in config.js. Set it to your Vercel backend address.");
+  const r = await fetch(API + path, { ...opts, headers: { "Content-Type": "application/json", ...(opts.headers || {}) } });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(data.error || `Request failed (${r.status})`); e.status = r.status; e.details = data.details; throw e; }
+  return data;
+}
+
+$("loginForm").onsubmit = async e => {
+  e.preventDefault();
+  $("loginBtn").disabled = true; show("loginMsg", "");
+  try {
+    const { token } = await api("/api/login", { method: "POST", body: JSON.stringify({ username: $("user").value.trim(), password: $("pass").value }) });
+    setToken(token); $("pass").value = ""; loggedIn(true);
+  } catch (err) { show("loginMsg", err.message, true); }
+  finally { $("loginBtn").disabled = false; }
+};
+$("logout").onclick = () => { setToken(null); loggedIn(false); };
+
+$("json").oninput = () => { parsed = null; $("importBtn").disabled = true; $("preview").hidden = true; show("importMsg", ""); };
+$("previewBtn").onclick = () => {
+  parsed = null; $("importBtn").disabled = true;
+  let data;
+  try { data = JSON.parse($("json").value); } catch (e) { return show("importMsg", "That isn't valid JSON: " + e.message, true); }
+  const words = Array.isArray(data) ? data : data && data.words;
+  if (!Array.isArray(words) || !words.length) return show("importMsg", "Paste a JSON array of words, like [ { \"word\": ..., \"bangla\": ... } ].", true);
+  const bad = words.map((w, i) => (!w || !w.word || !(w.bangla || w.bn)) ? `#${i + 1}` : null).filter(Boolean);
+  if (bad.length) return show("importMsg", `These items are missing "word" or "bangla": ${bad.slice(0, 20).join(", ")}${bad.length > 20 ? "…" : ""}`, true);
+  parsed = words;
+  $("preview").innerHTML = `<table><thead><tr><th>#</th><th>Word</th><th>Bangla</th><th>English</th><th>Example</th></tr></thead><tbody>${
+    words.map((w, i) => `<tr><td>${i + 1}</td><td><b>${esc(w.word)}</b></td><td>${esc(w.bangla || w.bn)}</td><td>${esc(w.en || "")}</td><td>${esc(w.example || "")}</td></tr>`).join("")
+  }</tbody></table>`;
+  $("preview").hidden = false;
+  $("importBtn").disabled = false;
+  show("importMsg", `${words.length} word${words.length === 1 ? "" : "s"} ready. Check the preview, then press Import.`);
+};
+$("importBtn").onclick = async () => {
+  if (!parsed) return;
+  $("importBtn").disabled = true; show("importMsg", "Importing…");
+  try {
+    const r = await api("/api/import", { method: "POST", headers: { Authorization: "Bearer " + getToken() }, body: JSON.stringify({ list: $("list").value, words: parsed }) });
+    show("importMsg", `Done. Added ${r.inserted} new word${r.inserted === 1 ? "" : "s"}, updated ${r.updated}. The site shows them within about a minute.`);
+    parsed = null;
+  } catch (err) {
+    if (err.status === 401) { setToken(null); loggedIn(false); show("loginMsg", "Your session ended. Please log in again.", true); return; }
+    show("importMsg", err.message + (err.details ? "\n" + err.details.join("\n") : ""), true);
+    $("importBtn").disabled = false;
+  }
+};
+
+$("snapshot").onclick = async () => {
+  try {
+    const { words } = await api("/api/words");
+    const blob = new Blob([JSON.stringify(words)], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "words.json"; a.click();
+    show("snapMsg", `Downloaded ${words.length} words.`);
+  } catch (err) { show("snapMsg", err.message, true); }
+};
+
+loggedIn(!!getToken());
+</script>
+</body>
+</html>

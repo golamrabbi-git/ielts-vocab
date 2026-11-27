@@ -1,0 +1,14 @@
+{
+  "name": "ielts-vocab-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tiny API for the IELTS Vocabulary site (Vercel serverless + MongoDB Atlas)",
+  "scripts": {
+    "seed": "node scripts/seed.js",
+    "hash-password": "node scripts/hash-password.js"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "mongodb": "^6.8.0"
+  }
+}
