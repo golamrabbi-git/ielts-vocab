@@ -41,6 +41,12 @@ th{color:var(--ashen);font-weight:500}
 .cat .nm{flex:1;min-width:0;font-weight:500;overflow-wrap:anywhere}
 .cat .ct{font-size:12px;color:var(--ashen);white-space:nowrap}
 .cat .btn{height:34px;padding:0 10px;font-size:13px}
+.guide{margin-top:14px;border:1px solid var(--chalk);border-radius:12px;padding:0 14px}
+.guide summary{cursor:pointer;font-weight:500;padding:12px 0;color:var(--graphite)}
+.guide[open] summary{border-bottom:1px solid var(--chalk);margin-bottom:12px}
+.guide p{margin:10px 0 0;font-size:14px}
+.guide pre{white-space:pre-wrap;word-break:break-word}
+.guide > .row:last-child{margin-bottom:14px}
 .scroll{overflow-x:auto;max-height:320px;overflow-y:auto;margin-top:12px;border:1px solid var(--chalk);border-radius:10px}
 code{background:var(--stone);border-radius:6px;padding:1px 5px;font-size:12.5px}
 pre{background:var(--stone);border-radius:10px;padding:12px;overflow-x:auto;font-size:12.5px;margin:8px 0 0}
@@ -85,7 +91,62 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <textarea id="json" spellcheck="false" placeholder='[
   { "word": "abate", "bangla": "কমে যাওয়া", "en": "to become less strong", "example": "The storm began to abate." }
 ]'></textarea>
-    <p class="muted">Each word needs <code>word</code> and <code>bangla</code> (or <code>bn</code>). Optional: <code>en</code>, <code>example</code>, <code>note</code>, <code>page</code>. Words that already exist in the list are updated, not duplicated.</p>
+    <p class="muted">Words that already exist in the chosen category are updated, not duplicated. Not sure about the format? Open the guide below.</p>
+
+    <details class="guide">
+      <summary>JSON format guide and AI prompt</summary>
+
+      <p><strong>The file is a list</strong> (square brackets <code>[ ]</code>) of word objects (curly brackets <code>{ }</code>), separated by commas.</p>
+      <div class="scroll" style="max-height:none">
+        <table>
+          <thead><tr><th>Field</th><th>Required?</th><th>What to put</th></tr></thead>
+          <tbody>
+            <tr><td><code>word</code></td><td>Yes</td><td>The English word or phrase, e.g. <code>"abate"</code>, <code>"bear with me"</code></td></tr>
+            <tr><td><code>bangla</code></td><td>Yes</td><td>Bangla meaning, e.g. <code>"কমে যাওয়া"</code> (you can also call it <code>bn</code>)</td></tr>
+            <tr><td><code>en</code></td><td>No</td><td>Short English meaning</td></tr>
+            <tr><td><code>example</code></td><td>No</td><td>One natural example sentence that uses the word</td></tr>
+            <tr><td><code>note</code></td><td>No</td><td>Any extra note (spelling fix, usage tip)</td></tr>
+            <tr><td><code>page</code></td><td>No</td><td>Where it came from: a number (<code>12</code> shows as "p.12") or text (<code>"Cambridge 18"</code>)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p><strong>Example</strong></p>
+<pre id="exampleJson">[
+  {
+    "word": "abate",
+    "bangla": "কমে যাওয়া, হ্রাস পাওয়া",
+    "en": "to become less strong or intense",
+    "example": "The storm began to abate after midnight."
+  },
+  {
+    "word": "bear with me",
+    "bangla": "একটু ধৈর্য ধরুন",
+    "en": "please be patient with me",
+    "example": "Bear with me while I find your file.",
+    "page": "Cambridge 18"
+  }
+]</pre>
+      <div class="row"><button class="btn" type="button" id="useExample">Put example in the box</button></div>
+
+      <p style="margin-top:18px"><strong>AI prompt:</strong> copy this into ChatGPT or Claude, paste your words at the end, then paste the answer into the box above.</p>
+<pre id="aiPrompt">Turn the English words below into a JSON array for my vocabulary app.
+
+Rules:
+- Output ONLY the JSON array. No explanation, no markdown, no ``` fences.
+- One object per word, in this exact shape:
+  {"word": "...", "bangla": "...", "en": "...", "example": "..."}
+- "word": the English word or phrase. Fix obvious spelling mistakes; if you change one, add "note": "Spelled 'xxx' in my list."
+- "bangla": a correct, natural Bangla meaning (Bengali script). Separate several meanings with commas.
+- "en": a short, simple English meaning (under 15 words).
+- "example": one natural example sentence (8 to 15 words) that uses the word, suitable for IELTS learners.
+- Use straight double quotes, escape any double quotes inside text, and make sure the JSON is valid.
+- Skip duplicates. If a word is unclear, skip it and don't guess.
+
+Words:
+</pre>
+      <div class="row"><button class="btn" type="button" id="copyPrompt">Copy prompt</button><span class="muted" id="copyMsg"></span></div>
+    </details>
     <div class="row">
       <button class="btn" id="previewBtn">Preview</button>
       <button class="btn dark" id="importBtn" disabled>Import</button>
@@ -189,6 +250,22 @@ $("loginForm").onsubmit = async e => {
   finally { $("loginBtn").disabled = false; }
 };
 $("logout").onclick = () => { setToken(null); loggedIn(false); };
+
+// ---- Format guide helpers ----
+$("useExample").onclick = () => {
+  $("json").value = $("exampleJson").textContent;
+  $("json").dispatchEvent(new Event("input"));
+  $("json").focus();
+};
+$("copyPrompt").onclick = async () => {
+  const text = $("aiPrompt").textContent;
+  try { await navigator.clipboard.writeText(text); $("copyMsg").textContent = "Copied. Paste it into ChatGPT or Claude and add your words."; }
+  catch {
+    const r = document.createRange(); r.selectNodeContents($("aiPrompt"));
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    $("copyMsg").textContent = "Press Ctrl+C to copy the selected prompt.";
+  }
+};
 
 $("json").oninput = () => { parsed = null; $("importBtn").disabled = true; $("preview").hidden = true; show("importMsg", ""); };
 $("previewBtn").onclick = () => {
