@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>IELTS Vocabulary</title>
+<script>try{var t=localStorage.getItem("awl_bn_theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400&family=Inter:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600&display=swap" rel="stylesheet">
@@ -16,9 +17,11 @@
   --serif:"Source Serif 4",Charter,Georgia,serif;
   --sans:Inter,"Noto Sans Bengali",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --bn:"Noto Sans Bengali",Inter,system-ui,sans-serif;
-  --tb:110px; --nav:64px;
+  --tb:110px; --nav:64px; --bar:rgba(248,248,246,.96);
   color-scheme:light;
 }
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){ --canvas:#1a1a18; --paper:#232321; --stone:#2d2d2a; --ink:#f1f0eb; --graphite:#d9d7cf; --ashen:#a5a39b; --pebble:#8b8981; --mist:#6c6b65; --chalk:#363531; --clay:#e08a6d; --bar:rgba(26,26,24,.94); color-scheme:dark; } }
+:root[data-theme="dark"]{ --canvas:#1a1a18; --paper:#232321; --stone:#2d2d2a; --ink:#f1f0eb; --graphite:#d9d7cf; --ashen:#a5a39b; --pebble:#8b8981; --mist:#6c6b65; --chalk:#363531; --clay:#e08a6d; --bar:rgba(26,26,24,.94); color-scheme:dark; }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth}
@@ -36,6 +39,14 @@ h1::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--cl
 .prog .bar{height:4px;background:var(--chalk);border-radius:4px;margin-top:4px;overflow:hidden}
 .prog .bar i{display:block;height:100%;width:0;background:var(--ink);border-radius:4px}
 .toptabs{display:none}
+.cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:12px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cats button{flex:none;height:38px;padding:0 14px;border:1px solid var(--chalk);background:var(--paper);border-radius:999px;font:500 14px var(--sans);color:var(--graphite);display:inline-flex;align-items:center;gap:6px}
+.cats button small{font-size:11px;color:var(--pebble);font-weight:500}
+.cats button.on{background:var(--ink);border-color:var(--ink);color:var(--canvas)}
+.cats button.on small{color:var(--mist)}
+.themebtn{margin-left:auto;width:40px;height:40px;flex:none;border:1px solid var(--chalk);background:var(--paper);border-radius:10px;font:500 17px/1 var(--sans);color:var(--graphite);display:inline-flex;align-items:center;justify-content:center}
+.themebtn:hover{color:var(--ink)}
 @media (max-width:719px){
   .title{flex-direction:column;align-items:stretch;gap:6px}
   .prog{text-align:left;min-width:0;display:flex;align-items:center;gap:10px}
@@ -43,7 +54,7 @@ h1::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--cl
 }
 
 /* ---------- Sticky toolbar ---------- */
-.toolbar{position:sticky;top:0;z-index:20;background:rgba(248,248,246,.96);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--chalk);padding-top:env(safe-area-inset-top,0px)}
+.toolbar{position:sticky;top:0;z-index:20;background:var(--bar);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--chalk);padding-top:env(safe-area-inset-top,0px)}
 .searchrow{display:flex;gap:8px;padding-block:8px}
 .search{flex:1;position:relative;min-width:0}
 .search input{width:100%;height:44px;border:1px solid var(--chalk);background:var(--paper);border-radius:10px;padding:0 40px 0 14px;font-size:16px}
@@ -103,7 +114,7 @@ select{height:44px;border:1px solid var(--chalk);background:var(--paper);border-
 .studytools .btn{padding:0 6px;font-size:13px}
 
 /* ---------- Bottom tab bar (phones) ---------- */
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--paper);border-top:1px solid var(--chalk);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--paper);border-top:1px solid var(--chalk);display:grid;grid-template-columns:repeat(2,1fr);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 .tabbar button{height:var(--nav);border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:500;color:var(--ashen)}
 .tabbar button .g{font-size:18px;line-height:1}
 .tabbar button.on{color:var(--ink)}
@@ -128,14 +139,14 @@ main{padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom,0px) + 24px)}
 </head>
 <body>
 <div class="wrap title">
-  <h1>IELTS Vocabulary</h1>
-  <div class="toptabs" role="tablist">
-    <button data-list="awl">AWL 570</button>
-    <button data-list="nb">My Notebook</button>
+  <h1>IELTS Vocabulary <button id="theme" class="themebtn" aria-label="Switch to dark mode" title="Light / dark"></button></h1>
+  <div class="toptabs">
+    <button data-view="list">Words</button>
     <button data-mode>Study</button>
   </div>
   <div class="prog"><span id="progtxt"></span><div class="bar"><i id="bar"></i></div></div>
 </div>
+<div class="wrap"><div class="cats" id="cats" role="tablist" aria-label="Categories"></div></div>
 
 <div class="toolbar" id="toolbar">
   <div class="wrap">
@@ -179,20 +190,21 @@ main{padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom,0px) + 24px)}
 <button id="top" aria-label="Back to top" hidden>↑</button>
 
 <nav class="tabbar" aria-label="Sections">
-  <button data-list="awl"><span class="g">Aa</span>AWL 570</button>
-  <button data-list="nb"><span class="g">✎</span>Notebook</button>
+  <button data-view="list"><span class="g">Aa</span>Words</button>
   <button data-mode><span class="g">❏</span>Study</button>
 </nav>
 
 <script src="config.js"></script>
 <script>
-let LISTS = { awl: [], nb: [] };
+let LISTS = {};          // category slug -> words
+let CATS = [];           // [{ slug, name, order }]
 let BY_ID = new Map();
+const KNOWN_NAMES = { awl: "AWL 570", nb: "My Notebook" };
 
 // Words come from the API (MongoDB). If it can't be reached, the bundled words.json is used.
 async function loadWords() {
   const api = (window.VOCAB_CONFIG && window.VOCAB_CONFIG.API_URL || "").replace(/\/+$/, "");
-  const sources = api ? [api + "/api/words", "words.json"] : ["words.json"];
+  const sources = [(api || ".") + "/api/words", "words.json"];
   for (const url of sources) {
     try {
       const r = await fetch(url, { cache: "no-cache" });
@@ -200,27 +212,31 @@ async function loadWords() {
       const data = await r.json();
       const words = Array.isArray(data) ? data : data.words;
       if (!Array.isArray(words) || !words.length) throw new Error("empty");
-      return words;
+      return { words, categories: Array.isArray(data.categories) ? data.categories : [] };
     } catch (e) { console.warn("Could not load words from", url, e); }
   }
-  return [];
+  return { words: [], categories: [] };
 }
-function setWords(words) {
-  LISTS = { awl: words.filter(w => w.list === "awl"), nb: words.filter(w => w.list === "nb") };
+function setWords({ words, categories }) {
+  const slugs = new Set(words.map(w => w.list));
+  CATS = categories.length ? [...categories] : [...slugs].map((slug, i) => ({ slug, name: KNOWN_NAMES[slug] || slug, order: i + 1 }));
+  CATS.sort((a, b) => (a.order || 0) - (b.order || 0));
+  LISTS = Object.fromEntries(CATS.map(c => [c.slug, []]));
+  words.forEach(w => { (LISTS[w.list] = LISTS[w.list] || []).push(w); });
   BY_ID = new Map(words.map(w => [w.id, w]));
 }
+const catName = slug => (CATS.find(c => c.slug === slug) || {}).name || slug;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const tag = w => esc(w.list !== "nb" ? "#" + w.id : typeof w.page === "number" ? "p." + w.page : w.page === "L2" ? "List 2" : (w.page || "New"));
-const second = w => w.list === "nb" ? w.en : w.example;
-const exampleOf = w => w.list === "nb" ? w.example : "";
+const tag = w => esc(typeof w.page === "number" ? "p." + w.page : w.page === "L2" ? "List 2" : w.page ? w.page : w.list === "awl" ? "#" + w.id : "");
+const second = w => w.en || "";
+const exampleOf = w => w.example || "";
 const first = w => w.word[0].toUpperCase();
 
-const st = { list: "awl", page: 1, q: "", status: "all", study: false, deck: [], i: 0, flip: false, fav: new Set(), learned: new Set() };
+const st = { list: "", page: 1, q: "", status: "all", study: false, deck: [], i: 0, flip: false, fav: new Set(), learned: new Set() };
 const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 try { st.fav = new Set(JSON.parse(get("awl_bn_favorites") || "[]")); st.learned = new Set(JSON.parse(get("awl_bn_learned") || "[]")); } catch (e) {}
-if (LISTS[get("awl_bn_list")]) st.list = get("awl_bn_list");
 const save = () => { put("awl_bn_favorites", JSON.stringify([...st.fav])); put("awl_bn_learned", JSON.stringify([...st.learned])); };
 
 function filtered() {
@@ -238,8 +254,9 @@ function chrome(items) {
   const data = LISTS[st.list];
   const done = data.filter(w => st.learned.has(w.id)).length;
   $("progtxt").textContent = `${done} / ${data.length} learned`;
-  $("bar").style.width = (done / data.length * 100) + "%";
-  document.querySelectorAll("[data-list]").forEach(b => b.classList.toggle("on", !st.study && b.dataset.list === st.list));
+  $("bar").style.width = (data.length ? done / data.length * 100 : 0) + "%";
+  $("cats").innerHTML = CATS.map(c => `<button role="tab" data-cat="${esc(c.slug)}" aria-selected="${c.slug === st.list}" class="${c.slug === st.list ? "on" : ""}">${esc(c.name)} <small>${(LISTS[c.slug] || []).length}</small></button>`).join("");
+  document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("on", !st.study));
   document.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("on", st.study));
   const have = new Set(items.map(first));
   const all = [...new Set(data.map(first))].sort();
@@ -252,9 +269,9 @@ function card(w) {
   const learned = st.learned.has(w.id), fav = st.fav.has(w.id);
   return `<article class="card">
     <div class="t">
-      <div class="head"><h3>${esc(w.word)}</h3><span class="tag">${tag(w)}</span>${learned ? `<span class="badge">Learned</span>` : ""}</div>
+      <div class="head"><h3>${esc(w.word)}</h3>${tag(w) ? `<span class="tag">${tag(w)}</span>` : ""}${learned ? `<span class="badge">Learned</span>` : ""}</div>
       <p class="bnm">${esc(w.bangla)}</p>
-      <p class="en"><span class="lbl">${w.list === "nb" ? "English meaning" : "Example"}</span>${esc(second(w))}</p>
+      ${second(w) ? `<p class="en"><span class="lbl">English meaning</span>${esc(second(w))}</p>` : ""}
       ${exampleOf(w) ? `<p class="en ex"><span class="lbl">Example</span>${esc(exampleOf(w))}</p>` : ""}
       ${w.note ? `<p class="note">✎ ${esc(w.note)}</p>` : ""}
     </div>
@@ -305,12 +322,12 @@ function goPage(p) {
 function renderCard() {
   const w = st.deck[st.i];
   $("posn").textContent = st.deck.length ? `${st.i + 1} / ${st.deck.length}` : "";
-  $("posl").textContent = st.list === "nb" ? "My Notebook" : "AWL 570";
+  $("posl").textContent = catName(st.list);
   if (!w) { $("card").innerHTML = `<span class="hint">No words match the filter.</span>`; return; }
   const learned = st.learned.has(w.id), fav = st.fav.has(w.id);
-  $("card").innerHTML = `<span class="tag">${tag(w)}</span><div class="w">${esc(w.word)}</div>` +
+  $("card").innerHTML = `${tag(w) ? `<span class="tag">${tag(w)}</span>` : ""}<div class="w">${esc(w.word)}</div>` +
     (st.flip
-      ? `<p class="bnm">${esc(w.bangla)}</p><p class="en">${esc(second(w))}</p>${exampleOf(w) ? `<p class="en ex">“${esc(exampleOf(w))}”</p>` : ""}${w.note ? `<p class="note">✎ ${esc(w.note)}</p>` : ""}`
+      ? `<p class="bnm">${esc(w.bangla)}</p>${second(w) ? `<p class="en">${esc(second(w))}</p>` : ""}${exampleOf(w) ? `<p class="en ex">“${esc(exampleOf(w))}”</p>` : ""}${w.note ? `<p class="note">✎ ${esc(w.note)}</p>` : ""}`
       : `<span class="hint">Tap to see the meaning</span>`);
   $("flip").textContent = st.flip ? "Hide" : "Show";
   $("fav").textContent = fav ? "★ Saved" : "☆ Save";
@@ -347,13 +364,13 @@ const flip = () => { st.flip = !st.flip; renderCard(); };
 // Keep the scroll position when a card's state changes
 function rerenderKeep() { const y = scrollY; render(false); scrollTo({ top: y, behavior: "instant" }); }
 
-document.querySelectorAll("[data-list]").forEach(b => b.onclick = () => {
-  const changed = st.list !== b.dataset.list || st.study;
-  if (st.list !== b.dataset.list) st.page = 1;
-  st.list = b.dataset.list; st.study = false; put("awl_bn_list", st.list);
-  if (changed) { render(); scrollTo({ top: 0, behavior: "instant" }); }
-});
-document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { st.study = !st.study; render(); scrollTo({ top: 0, behavior: "instant" }); });
+$("cats").onclick = e => {
+  const b = e.target.closest("[data-cat]"); if (!b || b.dataset.cat === st.list) return;
+  st.list = b.dataset.cat; st.page = 1; put("awl_bn_list", st.list);
+  render(); scrollTo({ top: 0, behavior: "instant" });
+};
+document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => { if (!st.study) return; st.study = false; render(); scrollTo({ top: 0, behavior: "instant" }); });
+document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { if (st.study) return; st.study = true; render(); scrollTo({ top: 0, behavior: "instant" }); });
 $("q").oninput = e => { st.q = e.target.value; st.page = 1; $("clear").hidden = !st.q; render(); };
 $("clear").onclick = () => { $("q").value = ""; st.q = ""; st.page = 1; $("clear").hidden = true; render(); $("q").focus(); };
 $("status").onchange = e => { st.status = e.target.value; st.page = 1; render(); };
@@ -400,11 +417,30 @@ $("card").addEventListener("touchend", e => {
 $("top").onclick = () => scrollTo(0, 0);
 addEventListener("scroll", () => { $("top").hidden = st.study || scrollY < 600; }, { passive: true });
 addEventListener("resize", measure);
+// Light / dark theme (remembers your choice; follows the phone's setting until you pick one)
+function isDark() {
+  const t = document.documentElement.dataset.theme;
+  return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+}
+function paintThemeButton() {
+  $("theme").textContent = isDark() ? "☀" : "☾";
+  $("theme").setAttribute("aria-label", isDark() ? "Switch to light mode" : "Switch to dark mode");
+}
+$("theme").onclick = () => {
+  const next = isDark() ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  put("awl_bn_theme", next);
+  paintThemeButton();
+};
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", paintThemeButton);
+paintThemeButton();
+
 $("meta").textContent = "Loading words…";
-loadWords().then(words => {
-  setWords(words);
-  if (!LISTS[st.list].length && LISTS.awl.length) st.list = "awl";
-  if (!words.length) { $("meta").textContent = "Couldn't load the words. Check your connection and refresh."; return; }
+loadWords().then(data => {
+  if (!data.words.length) { $("meta").textContent = "Couldn't load the words. Check your connection and refresh."; return; }
+  setWords(data);
+  const saved = get("awl_bn_list");
+  st.list = LISTS[saved] ? saved : CATS[0].slug;
   render();
 });
 </script>

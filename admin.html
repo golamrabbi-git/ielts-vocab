@@ -5,12 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Vocabulary Admin</title>
+<script>try{var t=localStorage.getItem("awl_bn_theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400&family=Inter:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{--canvas:#f8f8f6;--paper:#fff;--stone:#efeeeb;--ink:#121212;--graphite:#373734;--ashen:#7b7974;--pebble:#9c9a92;--chalk:#e7e6e1;--clay:#d97757;
   --serif:"Source Serif 4",Georgia,serif;--sans:Inter,"Noto Sans Bengali",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--canvas:#1a1a18;--paper:#232321;--stone:#2d2d2a;--ink:#f1f0eb;--graphite:#d9d7cf;--ashen:#a5a39b;--pebble:#8b8981;--chalk:#363531;--clay:#e08a6d;color-scheme:dark;}}
+:root[data-theme="dark"]{--canvas:#1a1a18;--paper:#232321;--stone:#2d2d2a;--ink:#f1f0eb;--graphite:#d9d7cf;--ashen:#a5a39b;--pebble:#8b8981;--chalk:#363531;--clay:#e08a6d;color-scheme:dark;}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--canvas);color:var(--ink);font:400 15px/1.55 var(--sans)}
@@ -33,6 +36,11 @@ textarea{min-height:240px;font:13px/1.5 ui-monospace,Consolas,monospace;resize:v
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--chalk);vertical-align:top}
 th{color:var(--ashen);font-weight:500}
+.cats{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.cat{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px;border:1px solid var(--chalk);border-radius:10px}
+.cat .nm{flex:1;min-width:0;font-weight:500;overflow-wrap:anywhere}
+.cat .ct{font-size:12px;color:var(--ashen);white-space:nowrap}
+.cat .btn{height:34px;padding:0 10px;font-size:13px}
 .scroll{overflow-x:auto;max-height:320px;overflow-y:auto;margin-top:12px;border:1px solid var(--chalk);border-radius:10px}
 code{background:var(--stone);border-radius:6px;padding:1px 5px;font-size:12.5px}
 pre{background:var(--stone);border-radius:10px;padding:12px;overflow-x:auto;font-size:12.5px;margin:8px 0 0}
@@ -55,16 +63,24 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     </form>
   </section>
 
+  <section class="panel" id="catBox" hidden>
+    <strong>Categories</strong>
+    <p class="muted" style="margin:4px 0 0">Each category is a list on the site. A category can only be deleted when it has no words.</p>
+    <div class="cats" id="catList"></div>
+    <form class="row" id="catForm">
+      <input id="catName" maxlength="40" placeholder="New category name, e.g. Cambridge 18" style="flex:1;min-width:0" aria-label="New category name">
+      <button class="btn dark" id="catAdd">Create</button>
+    </form>
+    <div class="msg" id="catMsg" hidden></div>
+  </section>
+
   <section class="panel" id="importBox" hidden>
     <div class="row" style="margin-top:0;justify-content:space-between">
       <strong>Import words</strong>
       <button class="btn" id="logout">Log out</button>
     </div>
     <label for="list">Add to</label>
-    <select id="list">
-      <option value="nb">My Notebook</option>
-      <option value="awl">AWL 570</option>
-    </select>
+    <select id="list"></select>
     <label for="json">Words (JSON array)</label>
     <textarea id="json" spellcheck="false" placeholder='[
   { "word": "abate", "bangla": "কমে যাওয়া", "en": "to become less strong", "example": "The storm began to abate." }
@@ -88,7 +104,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
 <script src="config.js"></script>
 <script>
-const API = ((window.VOCAB_CONFIG && window.VOCAB_CONFIG.API_URL) || "").replace(/\/+$/, "");
+const API = ((window.VOCAB_CONFIG && window.VOCAB_CONFIG.API_URL) || ".").replace(/\/+$/, "");
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const TOKEN_KEY = "vocab_admin_token";
@@ -97,10 +113,66 @@ const setToken = t => { try { t ? sessionStorage.setItem(TOKEN_KEY, t) : session
 let parsed = null;
 
 function show(id, text, isErr) { const el = $(id); el.textContent = text; el.hidden = !text; el.classList.toggle("err", !!isErr); }
-function loggedIn(yes) { $("loginBox").hidden = yes; $("importBox").hidden = !yes; }
+function loggedIn(yes) {
+  $("loginBox").hidden = yes; $("importBox").hidden = !yes; $("catBox").hidden = !yes;
+  if (yes) loadCategories();
+}
+
+// ---- Categories ----
+let CATS = [];
+function paintCategories() {
+  const keep = $("list").value;
+  $("list").innerHTML = CATS.map(c => `<option value="${esc(c.slug)}">${esc(c.name)} (${c.count})</option>`).join("");
+  if (CATS.some(c => c.slug === keep)) $("list").value = keep;
+  else if (CATS.some(c => c.slug === "nb")) $("list").value = "nb";
+  $("catList").innerHTML = CATS.map(c => `<div class="cat">
+      <span class="nm">${esc(c.name)}</span><span class="ct">${c.count} word${c.count === 1 ? "" : "s"}</span>
+      <button class="btn" data-rename="${esc(c.slug)}">Rename</button>
+      <button class="btn" data-del="${esc(c.slug)}"${c.count ? " disabled title=\"Only empty categories can be deleted\"" : ""}>Delete</button>
+    </div>`).join("");
+}
+async function loadCategories() {
+  try { CATS = (await api("/api/categories")).categories; paintCategories(); }
+  catch (err) { show("catMsg", err.message, true); }
+}
+async function catAction(body, done) {
+  show("catMsg", "");
+  try {
+    CATS = (await api("/api/categories", { method: "POST", headers: { Authorization: "Bearer " + getToken() }, body: JSON.stringify(body) })).categories;
+    paintCategories(); if (done) show("catMsg", done);
+  } catch (err) {
+    if (err.status === 401) { setToken(null); loggedIn(false); show("loginMsg", "Your session ended. Please log in again.", true); return; }
+    show("catMsg", err.message, true);
+  }
+}
+$("catForm").onsubmit = async e => {
+  e.preventDefault();
+  const name = $("catName").value.trim();
+  if (!name) return show("catMsg", "Type a name for the new category.", true);
+  $("catAdd").disabled = true;
+  await catAction({ action: "create", name }, `Created "${name}". It now appears on the site and in "Add to" below.`);
+  const made = CATS.find(c => c.name === name); if (made) $("list").value = made.slug;
+  $("catName").value = ""; $("catAdd").disabled = false;
+};
+let pendingDelete = null;
+$("catList").onclick = e => {
+  const r = e.target.closest("[data-rename]"), d = e.target.closest("[data-del]");
+  if (r) {
+    const c = CATS.find(x => x.slug === r.dataset.rename);
+    const row = r.closest(".cat");
+    row.innerHTML = `<input value="${esc(c.name)}" maxlength="40" style="flex:1;min-width:0;height:34px" aria-label="New name"><button class="btn dark" data-save="${esc(c.slug)}">Save</button><button class="btn" data-cancel>Cancel</button>`;
+    row.querySelector("input").focus();
+  }
+  const sv = e.target.closest("[data-save]");
+  if (sv) { const name = sv.parentElement.querySelector("input").value.trim(); if (name) catAction({ action: "rename", slug: sv.dataset.save, name }, `Renamed to "${name}".`); }
+  if (e.target.closest("[data-cancel]")) paintCategories();
+  if (d && !d.disabled) {
+    if (pendingDelete === d.dataset.del) { pendingDelete = null; catAction({ action: "delete", slug: d.dataset.del }, "Category deleted."); }
+    else { pendingDelete = d.dataset.del; d.textContent = "Confirm delete"; }
+  }
+};
 
 async function api(path, opts = {}) {
-  if (!API) throw new Error("API_URL is empty in config.js. Set it to your Vercel backend address.");
   const r = await fetch(API + path, { ...opts, headers: { "Content-Type": "application/json", ...(opts.headers || {}) } });
   const data = await r.json().catch(() => ({}));
   if (!r.ok) { const e = new Error(data.error || `Request failed (${r.status})`); e.status = r.status; e.details = data.details; throw e; }
@@ -141,6 +213,7 @@ $("importBtn").onclick = async () => {
   try {
     const r = await api("/api/import", { method: "POST", headers: { Authorization: "Bearer " + getToken() }, body: JSON.stringify({ list: $("list").value, words: parsed }) });
     show("importMsg", `Done. Added ${r.inserted} new word${r.inserted === 1 ? "" : "s"}, updated ${r.updated}. The site shows them within about a minute.`);
+    loadCategories();
     parsed = null;
   } catch (err) {
     if (err.status === 401) { setToken(null); loggedIn(false); show("loginMsg", "Your session ended. Please log in again.", true); return; }
@@ -151,8 +224,8 @@ $("importBtn").onclick = async () => {
 
 $("snapshot").onclick = async () => {
   try {
-    const { words } = await api("/api/words");
-    const blob = new Blob([JSON.stringify(words)], { type: "application/json" });
+    const { words, categories } = await api("/api/words");
+    const blob = new Blob([JSON.stringify({ categories, words })], { type: "application/json" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "words.json"; a.click();
     show("snapMsg", `Downloaded ${words.length} words.`);
   } catch (err) { show("snapMsg", err.message, true); }

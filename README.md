@@ -1,60 +1,54 @@
 # IELTS Vocabulary
 
-English → Bangla vocabulary trainer with two lists:
+English → Bangla vocabulary trainer organised in **categories**. It starts with two:
 
 - **AWL 570**: the Academic Word List, with example sentences
 - **My Notebook**: words from my handwritten notebook and reading lists, with English meanings and examples
 
-It has search, A–Z jumps, 20 words per page, saved and learned marks (kept in your browser), flashcards with swipe and text-to-speech, and it works on phones.
+The admin can create more categories, for example one per book.
+
+It has search, A–Z jumps, 20 words per page, light and dark themes, saved and learned marks (kept in your browser), flashcards with swipe and text-to-speech, and it works on phones.
+
+Live: https://vocabrabbi.vercel.app
 
 ```
 ielts-vocab/
-├─ index.html        the site (GitHub Pages)
-├─ admin.html        admin page: log in and import words as JSON (not linked from the site)
-├─ config.js         API_URL of the backend
-├─ words.json        offline copy of all words (used if the API is down)
-└─ backend/          tiny API for Vercel + MongoDB Atlas
-   ├─ api/words.js       GET  /api/words          public list of words
-   ├─ api/login.js       POST /api/login          admin login, returns a 12-hour token
-   ├─ api/import.js      POST /api/import         add or update words (needs the token)
-   ├─ lib/               database connection and shared helpers
-   └─ scripts/           seed.js, hash-password.js, dev-server.js
+├─ index.html          the site
+├─ admin.html          admin page: log in and import words as JSON (not linked from the site)
+├─ config.js           API_URL (leave "" when site and API are on the same Vercel project)
+├─ words.json          offline copy of all words (used if the API is down)
+├─ api/
+│  ├─ words.js         GET  /api/words     public list of words
+│  ├─ categories.js    GET/POST /api/categories   list, create, rename, delete categories
+│  ├─ login.js         POST /api/login     admin login, returns a 12-hour token
+│  └─ import.js        POST /api/import    add or update words (needs the token)
+├─ lib/                database connection and shared helpers
+├─ scripts/            dev-server.js, seed.js, hash-password.js
+├─ .env.example        the settings you need (copy to .env locally, or into Vercel)
+└─ package.json
 ```
 
-## How it fits together
+One Vercel project serves the pages and the `api/` functions together. The database is MongoDB Atlas, database `ielts-vocab`, with collections `words` and `categories`.
 
-```
-GitHub Pages (index.html, admin.html)  ──fetch──▶  Vercel (backend/api/*)  ──▶  MongoDB Atlas
-```
+## Deploy on Vercel
 
-GitHub Pages can only serve files, so the database password lives on Vercel and never in this repo.
+1. Push this repo to GitHub and import it in Vercel. Leave **Root Directory** as the repo root and the framework as "Other".
+2. In **Settings → Environment Variables**, add the values from your local `.env`:
+   `MONGODB_URI`, `MONGODB_DB=ielts-vocab`, `MONGODB_COLLECTION=words`, `ADMIN_USER`, `ADMIN_PASSWORD_HASH`, `SESSION_SECRET`, `ALLOWED_ORIGINS`.
+3. In MongoDB Atlas → **Network Access**, allow `0.0.0.0/0`, because Vercel has no fixed IP address.
+4. Deploy. Check that `https://vocabrabbi.vercel.app/api/words` returns JSON.
 
-## 1. Deploy the backend on Vercel (free)
+The admin page is at `https://vocabrabbi.vercel.app/admin.html`.
 
-1. Push this repo to GitHub.
-2. Go to vercel.com → **Add New → Project** → import the repo.
-3. Set **Root Directory** to `backend`. Leave the framework as "Other".
-4. Under **Environment Variables**, add the values from `backend/.env.example`:
-   - `MONGODB_URI` is your Atlas connection string. Use a database user made only for this app.
-   - `MONGODB_DB` is `ielts-vocab`, and `MONGODB_COLLECTION` is `words`. This is a database separate from your other apps.
-   - `ADMIN_USER` is any username you like.
-   - For `ADMIN_PASSWORD_HASH`, run `cd backend && node scripts/hash-password.js "your-strong-password"` and paste the output.
-   - `SESSION_SECRET` is a long random string. You can make one with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
-   - `ALLOWED_ORIGINS` is your Pages address, e.g. `https://your-username.github.io`.
-5. Deploy. Check that `https://<your-project>.vercel.app/api/words` returns JSON.
-6. In MongoDB Atlas → **Network Access**, allow `0.0.0.0/0`. Vercel's IP addresses change, so a fixed list won't work.
+**Using GitHub Pages too (optional):** Pages can host the HTML files but not the `api/` folder. Set `API_URL` in `config.js` to `"https://vocabrabbi.vercel.app"`, and add your Pages address to `ALLOWED_ORIGINS` in Vercel.
 
-## 2. Publish the site on GitHub Pages
+## Categories
 
-1. In `config.js`, set `API_URL` to your Vercel address, e.g. `"https://ielts-vocab-api.vercel.app"`.
-2. Commit and push.
-3. Go to repo **Settings → Pages → Deploy from a branch** → `main` / root.
-
-The site is at `https://your-username.github.io/<repo>/` and the admin page at `.../admin.html`. The admin page isn't linked anywhere, but the login is what protects it.
+In `admin.html`, the **Categories** panel lets you create a category, rename it, or delete it once it has no words. New categories appear on the site as buttons under the title.
 
 ## Adding words
 
-Open `admin.html`, log in, choose the list, paste a JSON array, press **Preview**, then **Import**:
+Open `admin.html`, log in, choose the category under **Add to**, paste a JSON array, press **Preview**, then **Import**:
 
 ```json
 [
@@ -62,25 +56,23 @@ Open `admin.html`, log in, choose the list, paste a JSON array, press **Preview*
 ]
 ```
 
-`word` and `bangla` (or `bn`) are required. `en`, `example`, `note` and `page` are optional. If a word already exists in that list (in any letter case), it is updated instead of added twice. The site shows new words within about a minute.
+`word` and `bangla` (or `bn`) are required. `en`, `example`, `note` and `page` are optional. If a word already exists in that category (in any letter case), it is updated instead of added twice. New words show on the site within about a minute.
 
 Afterwards, press **Download words.json** on the admin page and commit it, so the offline copy stays current.
 
 ## Run locally
 
 ```powershell
-cd backend
-npm install
-$env:MONGODB_URI="..."; $env:ADMIN_USER="me"; $env:ADMIN_PASSWORD_HASH="..."; $env:SESSION_SECRET="..."
-node scripts/dev-server.js        # http://localhost:3000
+npm install          # first time only
+npm run dev          # reads .env → http://localhost:3000
 ```
 
-Set `API_URL` in `config.js` to `http://localhost:3000` while testing, and set it back before you commit.
-
-To re-upload `words.json` to the database (safe to repeat), run `npm run seed` with `MONGODB_URI` set.
+Other commands:
+- `npm run seed` re-uploads `words.json` to the database. It's safe to repeat.
+- `node scripts/hash-password.js "new-password"` makes a new `ADMIN_PASSWORD_HASH`.
 
 ## Security notes
 
-- Never commit `.env` or real credentials. `.gitignore` already excludes them.
+- Never commit `.env`. `.gitignore` already excludes it.
 - Login attempts are slowed down, but there is no lockout. Use a long password.
 - Saved and learned marks stay in each visitor's browser. They aren't stored in the database.

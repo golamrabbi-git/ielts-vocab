@@ -1,11 +1,10 @@
 // POST /api/import   (Authorization: Bearer <token>)
-// Body: { "list": "nb", "words": [ { "word": "...", "bangla": "...", "en": "...", "example": "..." } ] }
+// Body: { "list": "<category slug>", "words": [ { "word": "...", "bangla": "...", "en": "...", "example": "..." } ] }
 // New words are inserted; words that already exist in that list are updated.
-const { getCollection, ensureIndexes } = require("../lib/db");
-const { LISTS, cors, send, readJson, verifyToken, cleanWord } = require("../lib/http");
+const { getCollection, ensureCategories, ensureIndexes } = require("../lib/db");
+const { cors, send, readJson, verifyToken, cleanWord } = require("../lib/http");
 
 const MAX_WORDS = 2000;
-const ID_BASE = { awl: 0, nb: 1000 };
 
 module.exports = async (req, res) => {
   if (cors(req, res)) return;
@@ -15,7 +14,8 @@ module.exports = async (req, res) => {
   let body;
   try { body = await readJson(req); } catch { return send(res, 400, { error: "Body is not valid JSON" }); }
 
-  const list = LISTS.includes(body.list) ? body.list : "nb";
+  const list = typeof body.list === "string" ? body.list.trim() : "";
+  if (!list) return send(res, 400, { error: "Choose a category" });
   const input = Array.isArray(body) ? body : body.words;
   if (!Array.isArray(input) || !input.length) return send(res, 400, { error: "Send a non-empty \"words\" array" });
   if (input.length > MAX_WORDS) return send(res, 400, { error: `At most ${MAX_WORDS} words per import` });
@@ -34,6 +34,8 @@ module.exports = async (req, res) => {
   try {
     const col = await getCollection();
     await ensureIndexes(col);
+    const cats = await ensureCategories();
+    if (!(await cats.findOne({ slug: list }))) return send(res, 400, { error: `Category "${list}" doesn't exist. Create it first.` });
 
     // Find which words already exist (case-insensitive) so we keep their ids.
     const existing = await col.find(
@@ -42,8 +44,9 @@ module.exports = async (req, res) => {
     ).toArray();
     const existingByKey = new Map(existing.map(e => [e.word.toLowerCase(), e]));
 
-    const last = await col.find({ list }).sort({ id: -1 }).limit(1).toArray();
-    let nextId = Math.max(last[0]?.id || 0, ID_BASE[list]) + 1;
+    // ids are unique across all categories (used to remember learned/saved words)
+    const last = await col.find({}).sort({ id: -1 }).limit(1).toArray();
+    let nextId = (last[0]?.id || 0) + 1;
     const now = new Date();
 
     const ops = docs.map(d => {

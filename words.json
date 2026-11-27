@@ -1,4 +1,6 @@
-[{"id":1,"list":"awl","word":"abandon","bangla":"পরিত্যাগ করা / ছেড়ে যাওয়া","example":"Researchers had to abandon the field study when severe flooding struck the region."},
+{"categories":[{"slug":"awl","name":"AWL 570","order":1},{"slug":"nb","name":"My Notebook","order":2}],
+"words":[
+{"id":1,"list":"awl","word":"abandon","bangla":"পরিত্যাগ করা / ছেড়ে যাওয়া","example":"Researchers had to abandon the field study when severe flooding struck the region."},
 {"id":2,"list":"awl","word":"abstract","bangla":"বিমূর্ত / সারসংক্ষেপ","example":"Please read the abstract carefully before reviewing the full empirical paper."},
 {"id":3,"list":"awl","word":"academy","bangla":"একাডেমি / উচ্চশিক্ষা প্রতিষ্ঠান","example":"She was elected to the national academy of sciences for her work in genetics."},
 {"id":4,"list":"awl","word":"access","bangla":"প্রবেশাধিকার / নাগাল পাওয়া","example":"All enrolled students have free digital access to peer-reviewed journals."},
@@ -1726,4 +1728,5 @@
 {"id":2156,"list":"nb","word":"words going around","bangla":"গুজব ছড়াচ্ছে","en":"rumours","page":"L2","example":"There are words going around that the boss will resign."},
 {"id":2157,"list":"nb","word":"worldly","bangla":"অভিজ্ঞ; জাগতিক","en":"experienced in life; material","page":"L2","example":"He seemed very worldly for his age."},
 {"id":2158,"list":"nb","word":"worthwhile","bangla":"সার্থক","en":"worth the time or effort","page":"L2","example":"Volunteering is a worthwhile experience."},
-{"id":2159,"list":"nb","word":"yarn","bangla":"সুতো; লম্বা গল্প","en":"thread for knitting; a long story","page":"L2","example":"Grandma bought some yarn to knit a sweater."}]
+{"id":2159,"list":"nb","word":"yarn","bangla":"সুতো; লম্বা গল্প","en":"thread for knitting; a long story","page":"L2","example":"Grandma bought some yarn to knit a sweater."}
+]}
