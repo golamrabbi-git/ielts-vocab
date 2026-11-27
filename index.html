@@ -76,6 +76,9 @@ select{height:44px;border:1px solid var(--chalk);background:var(--paper);border-
 .card .head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .card h3{margin:0;font:600 18px/1.3 var(--sans);letter-spacing:-.01em;overflow-wrap:anywhere}
 .tag{font-size:11px;font-weight:500;color:var(--ashen);background:var(--stone);border-radius:6px;padding:1px 7px}
+.tag.cat{background:var(--ink);color:var(--canvas)}
+.cats.dim button.on{background:var(--paper);border-color:var(--chalk);color:var(--graphite)}
+.cats.dim button.on small{color:var(--pebble)}
 .badge{font-size:11px;font-weight:500;color:var(--graphite);display:inline-flex;align-items:center;gap:5px}
 .badge::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--clay)}
 .bnm{font:500 17px/1.5 var(--bn);color:var(--graphite);margin:6px 0 0}
@@ -152,7 +155,7 @@ main{padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom,0px) + 24px)}
   <div class="wrap">
     <div class="searchrow">
       <div class="search">
-        <input id="q" type="search" placeholder="Search English or বাংলা" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search">
+        <input id="q" type="search" placeholder="Search all categories (English or বাংলা)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search">
         <button id="clear" aria-label="Clear search" hidden>×</button>
       </div>
       <select id="status" aria-label="Show">
@@ -239,9 +242,12 @@ const put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 try { st.fav = new Set(JSON.parse(get("awl_bn_favorites") || "[]")); st.learned = new Set(JSON.parse(get("awl_bn_learned") || "[]")); } catch (e) {}
 const save = () => { put("awl_bn_favorites", JSON.stringify([...st.fav])); put("awl_bn_learned", JSON.stringify([...st.learned])); };
 
+// Searching looks through every category; otherwise only the selected one is shown.
+const searching = () => st.q.trim() !== "";
+const allWords = () => Object.values(LISTS).flat();
 function filtered() {
   const q = st.q.trim().toLowerCase();
-  return LISTS[st.list].filter(w => {
+  return (searching() ? allWords() : LISTS[st.list]).filter(w => {
     if (st.status === "todo" && st.learned.has(w.id)) return false;
     if (st.status === "done" && !st.learned.has(w.id)) return false;
     if (st.status === "fav" && !st.fav.has(w.id)) return false;
@@ -256,10 +262,11 @@ function chrome(items) {
   $("progtxt").textContent = `${done} / ${data.length} learned`;
   $("bar").style.width = (data.length ? done / data.length * 100 : 0) + "%";
   $("cats").innerHTML = CATS.map(c => `<button role="tab" data-cat="${esc(c.slug)}" aria-selected="${c.slug === st.list}" class="${c.slug === st.list ? "on" : ""}">${esc(c.name)} <small>${(LISTS[c.slug] || []).length}</small></button>`).join("");
+  $("cats").classList.toggle("dim", searching());
   document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("on", !st.study));
   document.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("on", st.study));
   const have = new Set(items.map(first));
-  const all = [...new Set(data.map(first))].sort();
+  const all = [...new Set((searching() ? allWords() : data).map(first))].sort();
   $("letters").innerHTML = all.map(l => `<button data-jump="${esc(l)}"${have.has(l) ? "" : " disabled"}>${esc(l)}</button>`).join("");
   $("letters").hidden = st.study;
   measure();
@@ -269,7 +276,7 @@ function card(w) {
   const learned = st.learned.has(w.id), fav = st.fav.has(w.id);
   return `<article class="card">
     <div class="t">
-      <div class="head"><h3>${esc(w.word)}</h3>${tag(w) ? `<span class="tag">${tag(w)}</span>` : ""}${learned ? `<span class="badge">Learned</span>` : ""}</div>
+      <div class="head"><h3>${esc(w.word)}</h3>${searching() ? `<span class="tag cat">${esc(catName(w.list))}</span>` : ""}${tag(w) ? `<span class="tag">${tag(w)}</span>` : ""}${learned ? `<span class="badge">Learned</span>` : ""}</div>
       <p class="bnm">${esc(w.bangla)}</p>
       ${second(w) ? `<p class="en"><span class="lbl">English meaning</span>${esc(second(w))}</p>` : ""}
       ${exampleOf(w) ? `<p class="en ex"><span class="lbl">Example</span>${esc(exampleOf(w))}</p>` : ""}
@@ -292,9 +299,10 @@ function renderList(items) {
   st.page = Math.min(Math.max(1, st.page), pages);
   const start = (st.page - 1) * PER_PAGE;
   const pageItems = sorted.slice(start, start + PER_PAGE);
+  const scope = searching() ? ` in all categories` : "";
   $("meta").textContent = sorted.length
-    ? `${start + 1}–${start + pageItems.length} of ${sorted.length} words · page ${st.page} of ${pages}`
-    : `0 of ${LISTS[st.list].length} words`;
+    ? `${start + 1}–${start + pageItems.length} of ${sorted.length} ${searching() ? "results" : "words"}${scope} · page ${st.page} of ${pages}`
+    : searching() ? `No results in any category` : `0 of ${LISTS[st.list].length} words`;
   if (!sorted.length) {
     $("list").innerHTML = `<div class="empty">No words match.<br><button class="btn" id="reset">Show all words</button></div>`;
     return;
@@ -322,7 +330,7 @@ function goPage(p) {
 function renderCard() {
   const w = st.deck[st.i];
   $("posn").textContent = st.deck.length ? `${st.i + 1} / ${st.deck.length}` : "";
-  $("posl").textContent = catName(st.list);
+  $("posl").textContent = searching() ? (st.deck[st.i] ? catName(st.deck[st.i].list) : "All categories") : catName(st.list);
   if (!w) { $("card").innerHTML = `<span class="hint">No words match the filter.</span>`; return; }
   const learned = st.learned.has(w.id), fav = st.fav.has(w.id);
   $("card").innerHTML = `${tag(w) ? `<span class="tag">${tag(w)}</span>` : ""}<div class="w">${esc(w.word)}</div>` +
@@ -365,7 +373,9 @@ const flip = () => { st.flip = !st.flip; renderCard(); };
 function rerenderKeep() { const y = scrollY; render(false); scrollTo({ top: y, behavior: "instant" }); }
 
 $("cats").onclick = e => {
-  const b = e.target.closest("[data-cat]"); if (!b || b.dataset.cat === st.list) return;
+  const b = e.target.closest("[data-cat]"); if (!b) return;
+  if (searching()) { $("q").value = ""; st.q = ""; $("clear").hidden = true; }
+  else if (b.dataset.cat === st.list) return;
   st.list = b.dataset.cat; st.page = 1; put("awl_bn_list", st.list);
   render(); scrollTo({ top: 0, behavior: "instant" });
 };
