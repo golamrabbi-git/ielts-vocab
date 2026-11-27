@@ -2,8 +2,8 @@
 const { MongoClient } = require("mongodb");
 
 const uri = process.env.MONGODB_URI;
-const dbName = process.env.MONGODB_DB || "ElectroMart";
-const collectionName = process.env.MONGODB_COLLECTION || "ielts_words";
+const dbName = process.env.MONGODB_DB || "ielts-vocab";
+const collectionName = process.env.MONGODB_COLLECTION || "words";
 
 let clientPromise = globalThis.__ieltsMongo;
 

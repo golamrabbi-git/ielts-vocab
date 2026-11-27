@@ -4,7 +4,8 @@
   "private": true,
   "description": "Tiny API for the IELTS Vocabulary site (Vercel serverless + MongoDB Atlas)",
   "scripts": {
-    "seed": "node scripts/seed.js",
+    "dev": "node --env-file=.env scripts/dev-server.js",
+    "seed": "node --env-file=.env scripts/seed.js",
     "hash-password": "node scripts/hash-password.js"
   },
   "engines": { "node": ">=18" },

@@ -36,7 +36,7 @@ GitHub Pages can only serve files, so the database password lives on Vercel and 
 3. Set **Root Directory** to `backend`. Leave the framework as "Other".
 4. Under **Environment Variables**, add the values from `backend/.env.example`:
    - `MONGODB_URI` is your Atlas connection string. Use a database user made only for this app.
-   - `MONGODB_DB` is `ElectroMart`, and `MONGODB_COLLECTION` is `ielts_words`.
+   - `MONGODB_DB` is `ielts-vocab`, and `MONGODB_COLLECTION` is `words`. This is a database separate from your other apps.
    - `ADMIN_USER` is any username you like.
    - For `ADMIN_PASSWORD_HASH`, run `cd backend && node scripts/hash-password.js "your-strong-password"` and paste the output.
    - `SESSION_SECRET` is a long random string. You can make one with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
