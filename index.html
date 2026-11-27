@@ -92,6 +92,20 @@ select{height:44px;border:1px solid var(--chalk);background:var(--paper);border-
 .en.ex{color:var(--graphite);font-style:italic}
 .en.ex .lbl{font-style:normal}
 #card .en.ex{font-size:14.5px}
+.dictbtn{margin-top:8px;padding:4px 0;border:0;background:none;font:500 13px var(--sans);color:var(--ashen);text-decoration:underline;text-decoration-color:var(--chalk);text-underline-offset:3px}
+.dictbtn:hover{color:var(--ink)}
+.dict{margin-top:6px;padding:10px 12px;background:var(--stone);border-radius:10px;font-size:14px;line-height:1.55;color:var(--graphite)}
+.dict .ph{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--ashen);margin-bottom:4px}
+.dict .ph button{border:1px solid var(--chalk);background:var(--paper);border-radius:999px;padding:2px 10px;font:500 12px var(--sans);color:var(--graphite)}
+.dict .pos{font:italic 400 15px/1.3 var(--serif);color:var(--ink);margin:10px 0 2px}
+.dict ol{margin:0;padding-left:20px}
+.dict li{margin:3px 0}
+.dict .dex{display:block;color:var(--ashen);font-style:italic}
+.dict .syn{margin-top:4px;font-size:12.5px;color:var(--ashen)}
+.dict .src{margin-top:8px;font-size:11.5px;color:var(--pebble)}
+.dict .src a{color:inherit}
+.dict .msg{color:var(--ashen)}
+#studyDict{margin-top:12px;text-align:left}
 .note{margin:8px 0 0;font-size:13px;line-height:1.5;color:var(--graphite);background:var(--stone);border-radius:8px;padding:6px 10px}
 .acts{display:flex;flex-direction:column;gap:2px;flex:none}
 .ic{width:44px;height:44px;border:0;background:none;border-radius:10px;font-size:18px;color:var(--mist);display:flex;align-items:center;justify-content:center}
@@ -193,6 +207,7 @@ main{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 80px)}
       <button class="btn" id="learn">✓ Learn</button>
       <button class="btn" id="shuf">Shuffle</button>
     </div>
+    <div id="studyDict" hidden></div>
   </section>
 </main>
 
@@ -281,6 +296,68 @@ function chrome(items) {
   measure();
 }
 
+// ---------- Dictionary (dictionaryapi.dev, called only when the button is pressed) ----------
+const dictCache = new Map();   // query -> { status: "loading" | "ok" | "none" | "error", data }
+const dictOpen = new Set();    // word ids whose panel is open
+const dictQuery = w => w.word.replace(/\(.*?\)/g, "").split(" / ")[0].replace(/[’']$/, "").trim().toLowerCase();
+
+async function fetchDict(q) {
+  if (dictCache.has(q) && dictCache.get(q).status !== "error") return;
+  dictCache.set(q, { status: "loading" });
+  try {
+    const r = await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(q));
+    if (r.status === 404) dictCache.set(q, { status: "none" });
+    else if (!r.ok) throw new Error(r.status);
+    else dictCache.set(q, { status: "ok", data: await r.json() });
+  } catch (e) { dictCache.set(q, { status: "error" }); }
+}
+
+function dictHTML(w, where) {
+  const q = dictQuery(w), c = dictCache.get(q);
+  if (!c) { fetchDict(q).then(() => refreshDict(w)); return `<p class="msg">Looking up “${esc(q)}”…</p>`; }
+  if (c.status === "loading") return `<p class="msg">Looking up “${esc(q)}”…</p>`;
+  if (c.status === "none") return `<p class="msg">The dictionary has no entry for “${esc(q)}”. Phrases and rare words are often missing.</p>`;
+  if (c.status === "error") return `<p class="msg">Couldn't reach the dictionary. Check your connection and try again.</p>`;
+  const entries = c.data;
+  const phon = entries.flatMap(e => e.phonetics || []);
+  const text = entries.find(e => e.phonetic)?.phonetic || phon.find(p => p.text)?.text || "";
+  const audio = phon.find(p => p.audio)?.audio || "";
+  const meanings = entries.flatMap(e => e.meanings || []);
+  const byPos = new Map();
+  meanings.forEach(m => { const k = m.partOfSpeech || "other"; if (!byPos.has(k)) byPos.set(k, { defs: [], syn: new Set(), ant: new Set() }); const g = byPos.get(k);
+    (m.definitions || []).forEach(d => { g.defs.push(d); (d.synonyms || []).forEach(x => g.syn.add(x)); (d.antonyms || []).forEach(x => g.ant.add(x)); });
+    (m.synonyms || []).forEach(x => g.syn.add(x)); (m.antonyms || []).forEach(x => g.ant.add(x)); });
+  const src = entries.flatMap(e => e.sourceUrls || [])[0];
+  return `${text || audio ? `<div class="ph">${text ? `<span>${esc(text)}</span>` : ""}${audio ? `<button data-audio="${esc(audio)}">▶ Pronunciation</button>` : ""}</div>` : ""}` +
+    [...byPos].slice(0, 4).map(([pos, g]) => `<div class="pos">${esc(pos)}</div><ol>${g.defs.slice(0, 3).map(d =>
+      `<li>${esc(d.definition)}${d.example ? `<span class="dex">“${esc(d.example)}”</span>` : ""}</li>`).join("")}</ol>` +
+      (g.syn.size ? `<div class="syn">Synonyms: ${esc([...g.syn].slice(0, 8).join(", "))}</div>` : "") +
+      (g.ant.size ? `<div class="syn">Opposites: ${esc([...g.ant].slice(0, 6).join(", "))}</div>` : "")).join("") +
+    `<div class="src">From Wiktionary via dictionaryapi.dev${src ? ` · <a href="${esc(src)}" target="_blank" rel="noopener">source</a>` : ""}</div>`;
+}
+
+function refreshDict(w) {
+  const panel = document.getElementById("dict-" + w.id);
+  if (panel && dictOpen.has(w.id)) panel.innerHTML = dictHTML(w);
+  const cur = st.deck[st.i];
+  if (st.study && st.flip && cur && cur.id === w.id) $("studyDict").innerHTML = `<div class="dict">${dictHTML(w, "study")}</div>`;
+}
+
+function toggleDict(id, btn) {
+  const w = BY_ID.get(id); if (!w) return;
+  const panel = document.getElementById("dict-" + id);
+  if (dictOpen.has(id)) { dictOpen.delete(id); panel.hidden = true; }
+  else { dictOpen.add(id); panel.hidden = false; panel.innerHTML = dictHTML(w); }
+  btn.textContent = dictOpen.has(id) ? "Hide dictionary ▴" : "Dictionary ▾";
+  btn.setAttribute("aria-expanded", dictOpen.has(id));
+}
+
+let audioEl;
+function playAudio(url) {
+  if (!/^https:\/\//.test(url)) return;
+  try { if (audioEl) audioEl.pause(); audioEl = new Audio(url); audioEl.play().catch(() => {}); } catch (e) {}
+}
+
 function card(w) {
   const learned = st.learned.has(w.id), fav = st.fav.has(w.id);
   return `<article class="card">
@@ -290,6 +367,8 @@ function card(w) {
       ${second(w) ? `<p class="en"><span class="lbl">English meaning</span>${esc(second(w))}</p>` : ""}
       ${exampleOf(w) ? `<p class="en ex"><span class="lbl">Example</span>${esc(exampleOf(w))}</p>` : ""}
       ${w.note ? `<p class="note">✎ ${esc(w.note)}</p>` : ""}
+      <button class="dictbtn" data-dict="${w.id}" aria-expanded="${dictOpen.has(w.id)}">${dictOpen.has(w.id) ? "Hide dictionary ▴" : "Dictionary ▾"}</button>
+      <div class="dict" id="dict-${w.id}"${dictOpen.has(w.id) ? "" : " hidden"}>${dictOpen.has(w.id) ? dictHTML(w) : ""}</div>
     </div>
     <div class="acts">
       <button class="ic" data-say="${w.id}" aria-label="Listen to ${esc(w.word)}">🔊</button>
@@ -347,6 +426,8 @@ function renderCard() {
       ? `<p class="bnm">${esc(w.bangla)}</p>${second(w) ? `<p class="en">${esc(second(w))}</p>` : ""}${exampleOf(w) ? `<p class="en ex">“${esc(exampleOf(w))}”</p>` : ""}${w.note ? `<p class="note">✎ ${esc(w.note)}</p>` : ""}`
       : `<span class="hint">Tap to see the meaning</span>`);
   $("flip").textContent = st.flip ? "Hide" : "Show";
+  $("studyDict").hidden = !st.flip;
+  if (st.flip) $("studyDict").innerHTML = `<div class="dict">${dictHTML(w, "study")}</div>`;
   $("fav").textContent = fav ? "★ Saved" : "☆ Save";
   $("learn").classList.toggle("dark", learned);
   $("learn").textContent = learned ? "✓ Learned" : "✓ Learn";
@@ -407,11 +488,14 @@ $("list").onclick = e => {
   if (b.dataset.pg === "next") { goPage(st.page + 1); return; }
   if (b.id === "reset") { $("q").value = ""; st.q = ""; st.status = "all"; st.page = 1; $("status").value = "all"; $("clear").hidden = true; render(); return; }
   if (b.dataset.say) speak(+b.dataset.say);
+  if (b.dataset.dict) toggleDict(+b.dataset.dict, b);
+  if (b.dataset.audio) playAudio(b.dataset.audio);
   if (b.dataset.fav) { toggle(st.fav, +b.dataset.fav); rerenderKeep(); }
   if (b.dataset.learn) { toggle(st.learned, +b.dataset.learn); rerenderKeep(); }
 };
 $("list").onchange = e => { if (e.target.dataset.pg === "sel") goPage(+e.target.value); };
 $("card").onclick = flip;
+$("studyDict").onclick = e => { const b = e.target.closest("[data-audio]"); if (b) playAudio(b.dataset.audio); };
 $("card").onkeydown = e => { if (e.key === "Enter") flip(); };
 $("flip").onclick = flip;
 $("prev").onclick = () => move(-1);
