@@ -7,7 +7,7 @@ English → Bangla vocabulary trainer organised in **categories**. It starts wit
 
 The admin can create more categories, for example one per book.
 
-It has search, A–Z jumps, 20 words per page, light and dark themes, saved and learned marks (kept in your browser), flashcards with swipe and text-to-speech, and it works on phones.
+It has search, A–Z jumps, 50 words per page, light and dark themes, saved and learned marks (kept in your browser), flashcards with swipe and text-to-speech, and it works on phones.
 
 Live: https://vocabrabbi.vercel.app
 

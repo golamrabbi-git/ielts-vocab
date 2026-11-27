@@ -22,7 +22,7 @@
   --serif:"Source Serif 4",Charter,Georgia,serif;
   --sans:Inter,"Noto Sans Bengali",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --bn:"Noto Sans Bengali",Inter,system-ui,sans-serif;
-  --tb:110px; --nav:64px; --bar:rgba(248,248,246,.96);
+  --tb:110px; --bar:rgba(248,248,246,.96);
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){ --canvas:#1a1a18; --paper:#232321; --stone:#2d2d2a; --ink:#f1f0eb; --graphite:#d9d7cf; --ashen:#a5a39b; --pebble:#8b8981; --mist:#6c6b65; --chalk:#363531; --clay:#e08a6d; --bar:rgba(26,26,24,.94); color-scheme:dark; } }
@@ -122,14 +122,14 @@ select{height:44px;border:1px solid var(--chalk);background:var(--paper);border-
 .studytools .btn{padding:0 6px;font-size:13px}
 
 /* ---------- Bottom tab bar (phones) ---------- */
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--paper);border-top:1px solid var(--chalk);display:grid;grid-template-columns:repeat(2,1fr);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
-.tabbar button{height:var(--nav);border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:500;color:var(--ashen)}
-.tabbar button .g{font-size:18px;line-height:1}
-.tabbar button.on{color:var(--ink)}
-.tabbar button.on .g{position:relative}
-.tabbar button.on .g::after{content:"";position:absolute;left:50%;bottom:-6px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--clay)}
-main{padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom,0px) + 24px)}
-#top{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(var(--nav) + env(safe-area-inset-bottom,0px) + 12px);z-index:25;width:44px;height:44px;border-radius:50%;border:1px solid var(--chalk);background:var(--paper);box-shadow:rgba(0,0,0,.06) 0 4px 16px;font-size:18px;color:var(--graphite)}
+/* Floating Words | Study pill (phones). Hides while scrolling down, returns on scroll up. */
+.tabbar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:30;transform:translateX(-50%);display:flex;gap:2px;padding:4px;background:var(--paper);border:1px solid var(--chalk);border-radius:999px;box-shadow:rgba(0,0,0,.10) 0 6px 24px;transition:transform .25s ease,opacity .25s ease}
+.tabbar.away{transform:translate(-50%,calc(100% + 24px));opacity:0;pointer-events:none}
+.tabbar button{height:40px;padding:0 18px;border:0;border-radius:999px;background:none;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;color:var(--graphite)}
+.tabbar button .g{font-size:15px;line-height:1}
+.tabbar button.on{background:var(--ink);color:var(--canvas)}
+main{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 80px)}
+#top{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:25;width:44px;height:44px;border-radius:50%;border:1px solid var(--chalk);background:var(--paper);box-shadow:rgba(0,0,0,.06) 0 4px 16px;font-size:18px;color:var(--graphite)}
 
 /* ---------- Wider screens ---------- */
 @media (min-width:720px){
@@ -143,7 +143,7 @@ main{padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom,0px) + 24px)}
   .toptabs button.on{background:var(--ink);color:var(--canvas)}
   .acts{flex-direction:row;align-items:flex-start}
 }
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.tabbar{transition:none}}
 </style>
 </head>
 <body>
@@ -234,7 +234,8 @@ function setWords({ words, categories }) {
   words.forEach(w => { (LISTS[w.list] = LISTS[w.list] || []).push(w); });
   BY_ID = new Map(words.map(w => [w.id, w]));
 }
-const catName = slug => (CATS.find(c => c.slug === slug) || {}).name || slug;
+const ALL = "*";  // the "All" tab (not a real category, so it can't clash with a category slug)
+const catName = slug => slug === ALL ? "All words" : (CATS.find(c => c.slug === slug) || {}).name || slug;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const tag = w => esc(typeof w.page === "number" ? "p." + w.page : w.page === "L2" ? "List 2" : w.page ? w.page : w.list === "awl" ? "#" + w.id : "");
@@ -251,9 +252,11 @@ const save = () => { put("awl_bn_favorites", JSON.stringify([...st.fav])); put("
 // Searching looks through every category; otherwise only the selected one is shown.
 const searching = () => st.q.trim() !== "";
 const allWords = () => Object.values(LISTS).flat();
+const listWords = () => st.list === ALL ? allWords() : (LISTS[st.list] || []);
+const showCategory = () => searching() || st.list === ALL;
 function filtered() {
   const q = st.q.trim().toLowerCase();
-  return (searching() ? allWords() : LISTS[st.list]).filter(w => {
+  return (searching() ? allWords() : listWords()).filter(w => {
     if (st.status === "todo" && st.learned.has(w.id)) return false;
     if (st.status === "done" && !st.learned.has(w.id)) return false;
     if (st.status === "fav" && !st.fav.has(w.id)) return false;
@@ -263,11 +266,11 @@ function filtered() {
 }
 
 function chrome(items) {
-  const data = LISTS[st.list];
+  const data = listWords();
   const done = data.filter(w => st.learned.has(w.id)).length;
   $("progtxt").textContent = `${done} / ${data.length} learned`;
   $("bar").style.width = (data.length ? done / data.length * 100 : 0) + "%";
-  $("cats").innerHTML = CATS.map(c => `<button role="tab" data-cat="${esc(c.slug)}" aria-selected="${c.slug === st.list}" class="${c.slug === st.list ? "on" : ""}">${esc(c.name)} <small>${(LISTS[c.slug] || []).length}</small></button>`).join("");
+  $("cats").innerHTML = `<button role="tab" data-cat="${ALL}" aria-selected="${st.list === ALL}" class="${st.list === ALL ? "on" : ""}">All <small>${allWords().length}</small></button>` + CATS.map(c => `<button role="tab" data-cat="${esc(c.slug)}" aria-selected="${c.slug === st.list}" class="${c.slug === st.list ? "on" : ""}">${esc(c.name)} <small>${(LISTS[c.slug] || []).length}</small></button>`).join("");
   $("cats").classList.toggle("dim", searching());
   document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("on", !st.study));
   document.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("on", st.study));
@@ -282,7 +285,7 @@ function card(w) {
   const learned = st.learned.has(w.id), fav = st.fav.has(w.id);
   return `<article class="card">
     <div class="t">
-      <div class="head"><h3>${esc(w.word)}</h3>${searching() ? `<span class="tag cat">${esc(catName(w.list))}</span>` : ""}${tag(w) ? `<span class="tag">${tag(w)}</span>` : ""}${learned ? `<span class="badge">Learned</span>` : ""}</div>
+      <div class="head"><h3>${esc(w.word)}</h3>${showCategory() ? `<span class="tag cat">${esc(catName(w.list))}</span>` : ""}${tag(w) ? `<span class="tag">${tag(w)}</span>` : ""}${learned ? `<span class="badge">Learned</span>` : ""}</div>
       <p class="bnm">${esc(w.bangla)}</p>
       ${second(w) ? `<p class="en"><span class="lbl">English meaning</span>${esc(second(w))}</p>` : ""}
       ${exampleOf(w) ? `<p class="en ex"><span class="lbl">Example</span>${esc(exampleOf(w))}</p>` : ""}
@@ -296,7 +299,7 @@ function card(w) {
   </article>`;
 }
 
-const PER_PAGE = 20;
+const PER_PAGE = 50;
 const sortWords = items => [...items].sort((a, b) => a.word.localeCompare(b.word, "en", { sensitivity: "base" }));
 
 function renderList(items) {
@@ -308,7 +311,7 @@ function renderList(items) {
   const scope = searching() ? ` in all categories` : "";
   $("meta").textContent = sorted.length
     ? `${start + 1}–${start + pageItems.length} of ${sorted.length} ${searching() ? "results" : "words"}${scope} · page ${st.page} of ${pages}`
-    : searching() ? `No results in any category` : `0 of ${LISTS[st.list].length} words`;
+    : searching() ? `No results in any category` : `0 of ${listWords().length} words`;
   if (!sorted.length) {
     $("list").innerHTML = `<div class="empty">No words match.<br><button class="btn" id="reset">Show all words</button></div>`;
     return;
@@ -336,7 +339,7 @@ function goPage(p) {
 function renderCard() {
   const w = st.deck[st.i];
   $("posn").textContent = st.deck.length ? `${st.i + 1} / ${st.deck.length}` : "";
-  $("posl").textContent = searching() ? (st.deck[st.i] ? catName(st.deck[st.i].list) : "All categories") : catName(st.list);
+  $("posl").textContent = showCategory() ? (st.deck[st.i] ? catName(st.deck[st.i].list) : "All categories") : catName(st.list);
   if (!w) { $("card").innerHTML = `<span class="hint">No words match the filter.</span>`; return; }
   const learned = st.learned.has(w.id), fav = st.fav.has(w.id);
   $("card").innerHTML = `${tag(w) ? `<span class="tag">${tag(w)}</span>` : ""}<div class="w">${esc(w.word)}</div>` +
@@ -431,7 +434,18 @@ $("card").addEventListener("touchend", e => {
   if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { e.preventDefault(); move(dx < 0 ? 1 : -1); }
 });
 $("top").onclick = () => scrollTo(0, 0);
-addEventListener("scroll", () => { $("top").hidden = st.study || scrollY < 600; }, { passive: true });
+// Show the Words | Study pill when scrolling up (or near the top), hide it when scrolling down
+let lastY = scrollY, ticking = false;
+function onScroll() {
+  const y = scrollY, bar = document.querySelector(".tabbar");
+  $("top").hidden = st.study || y < 600;
+  if (st.study || y < 120) bar.classList.remove("away");
+  else if (y > lastY + 6) bar.classList.add("away");
+  else if (y < lastY - 6) bar.classList.remove("away");
+  if (Math.abs(y - lastY) > 6) lastY = y;
+  ticking = false;
+}
+addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
 addEventListener("resize", measure);
 
 // Mouse wheel scrolls the A–Z strip and category row sideways when they overflow
@@ -464,7 +478,7 @@ loadWords().then(data => {
   if (!data.words.length) { $("meta").textContent = "Couldn't load the words. Check your connection and refresh."; return; }
   setWords(data);
   const saved = get("awl_bn_list");
-  st.list = LISTS[saved] ? saved : CATS[0].slug;
+  st.list = (saved === ALL || LISTS[saved]) ? saved : CATS[0].slug;
   render();
 });
 </script>
